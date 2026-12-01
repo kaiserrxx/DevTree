@@ -1,0 +1,57 @@
+
+body {
+    background-color: #0f172a;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding-top: 50px;
+}
+
+.skills {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+}
+
+.skill {
+    background-color: #2563eb;
+    padding: 20px 30px;
+    border-radius: 12px;
+    font-size: 18px;
+}
+svg a {
+    cursor: pointer;
+}
+
+.description {
+    background-color: #1e293b;
+    border-radius: 12px;
+    padding: 20px;
+    max-width: 550px;
+    margin: 30px auto;
+}
+
+.description h2 {
+    color: white;
+}
+
+.description p {
+    color: #cbd5e1;
+}
+.description button {
+    background-color: #475569;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 16px;
+    margin-top: 15px;
+}
+.progress {
+    color: #22c55e;
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 20px;
+}
