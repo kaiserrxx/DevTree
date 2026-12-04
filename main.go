@@ -64,6 +64,7 @@ func main() {
 
 	// Загружаем HTML-шаблон
 	tmpl := template.Must(template.ParseFiles("templates/index.html"))
+	mux.HandleFunc("/progress", progressHandler(db))
 
 	// Обрабатываем главную страницу
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
@@ -78,51 +79,32 @@ func main() {
 		skill := r.URL.Query().Get("skill")
 
 		if r.Method == http.MethodPost {
-			action := r.FormValue("action")
+			var status string
 
-			var query string
-
-			switch action {
+			switch r.FormValue("action") {
 			case "add":
-				query = `
-            INSERT INTO progress (skill_id)
-            SELECT id FROM skills WHERE code = $1
-            ON CONFLICT (skill_id) DO NOTHING
-        `
-
+				status = "studied"
 			case "remove":
-				query = `
-            DELETE FROM progress
-            WHERE skill_id = (
-                SELECT id FROM skills WHERE code = $1
-            )
-        `
-
+				status = "not_started"
 			default:
 				http.Error(w, "Неизвестное действие", http.StatusBadRequest)
 				return
 			}
 
-			_, err := db.Exec(r.Context(), query, skill)
-			if err != nil {
-				log.Println("Ошибка изменения прогресса:", err)
-				http.Error(w, "Ошибка базы данных", http.StatusInternalServerError)
-				return
-			}
-
-			log.Println("Действие:", action, "Навык:", skill)
-
-			http.Redirect(w, r, "/?skill="+skill, http.StatusSeeOther)
+			saveProgressAndRedirect(w, r, db, skill, status)
 			return
 		}
 
 		studiedSkills := make(map[string]bool)
+		skillStatuses := make(map[string]string)
 
 		rows, err := db.Query(
 			r.Context(),
-			`SELECT s.code
-     FROM progress p
-     JOIN skills s ON p.skill_id = s.id`,
+			`SELECT s.code, p.status
+			 FROM public.skill_progress p
+			 JOIN public.skills s ON p.skill_id = s.id
+			 WHERE p.profile_id = $1`,
+			demoProfileID,
 		)
 
 		if err != nil {
@@ -133,15 +115,16 @@ func main() {
 		defer rows.Close()
 
 		for rows.Next() {
-			var code string
+			var code, status string
 
-			if err := rows.Scan(&code); err != nil {
+			if err := rows.Scan(&code, &status); err != nil {
 				log.Println("Ошибка чтения прогресса:", err)
 				http.Error(w, "Ошибка чтения данных", http.StatusInternalServerError)
 				return
 			}
 
-			studiedSkills[code] = true
+			skillStatuses[code] = status
+			studiedSkills[code] = status == "studied"
 		}
 
 		if err := rows.Err(); err != nil {
@@ -151,6 +134,10 @@ func main() {
 		}
 
 		isStudied := studiedSkills[skill]
+		selectedStatus := skillStatuses[skill]
+		if selectedStatus == "" {
+			selectedStatus = "not_started"
+		}
 		completed := 0
 
 		for _, name := range []string{"go", "http", "sql", "rest", "postgresql"} {
@@ -178,6 +165,9 @@ func main() {
 
 		data := struct {
 			Description   string
+			SkillCode     string
+			Status        string
+			SkillStatuses map[string]string
 			Studied       bool
 			StudiedSkills map[string]bool
 			Completed     int
@@ -185,6 +175,9 @@ func main() {
 			Selected      bool
 		}{
 			Description:   description,
+			SkillCode:     skill,
+			Status:        selectedStatus,
+			SkillStatuses: skillStatuses,
 			Studied:       isStudied,
 			StudiedSkills: studiedSkills,
 			Completed:     completed,
