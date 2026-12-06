@@ -61,6 +61,10 @@ func main() {
 		"/static/",
 		http.FileServer(http.Dir("static")),
 	))
+	analyticsTemplate := template.Must(template.ParseFiles("templates/analytics.html"))
+	mux.HandleFunc("GET /analytics", analyticsHandler(analyticsTemplate, func(ctx context.Context) (analyticsCatalog, error) {
+		return loadAnalyticsCatalog(ctx, db)
+	}))
 
 	// Загружаем HTML-шаблон
 	tmpl := template.Must(template.ParseFiles("templates/index.html"))

@@ -7,25 +7,30 @@ import (
 	"testing"
 )
 
-func TestBuildRoadmapGoBackend(t *testing.T) {
+type goBackendExample struct {
+	Target string `json:"target_skill_code"`
+	Skills []struct {
+		Code string `json:"code"`
+	} `json:"skills"`
+	Dependencies []skillDependency `json:"dependencies"`
+	Progress     []struct {
+		SkillCode string `json:"skill_code"`
+		skillProgress
+	} `json:"progress"`
+	Expected struct {
+		Route        []string `json:"route"`
+		StudiedCount int      `json:"studied_count"`
+		TotalCount   int      `json:"total_count"`
+	} `json:"expected"`
+}
+
+func loadGoBackendExample(t *testing.T) (goBackendExample, []string, map[string]skillProgress) {
+	t.Helper()
 	data, err := os.ReadFile("testdata/go_backend.json")
 	if err != nil {
 		t.Fatal(err)
 	}
-	var example struct {
-		Target string `json:"target_skill_code"`
-		Skills []struct {
-			Code string `json:"code"`
-		} `json:"skills"`
-		Dependencies []skillDependency `json:"dependencies"`
-		Progress     []struct {
-			SkillCode string `json:"skill_code"`
-			Status    string `json:"status"`
-		} `json:"progress"`
-		Expected struct {
-			Route []string `json:"route"`
-		} `json:"expected"`
-	}
+	var example goBackendExample
 	if err := json.Unmarshal(data, &example); err != nil {
 		t.Fatal(err)
 	}
@@ -34,9 +39,18 @@ func TestBuildRoadmapGoBackend(t *testing.T) {
 	for _, skill := range example.Skills {
 		skillCodes = append(skillCodes, skill.Code)
 	}
-	statuses := make(map[string]string, len(example.Progress))
+	progressBySkill := make(map[string]skillProgress, len(example.Progress))
 	for _, progress := range example.Progress {
-		statuses[progress.SkillCode] = progress.Status
+		progressBySkill[progress.SkillCode] = progress.skillProgress
+	}
+	return example, skillCodes, progressBySkill
+}
+
+func TestBuildRoadmapGoBackend(t *testing.T) {
+	example, skillCodes, progressBySkill := loadGoBackendExample(t)
+	statuses := make(map[string]string, len(progressBySkill))
+	for code, progress := range progressBySkill {
+		statuses[code] = progress.Status
 	}
 
 	route, err := buildRoadmap(example.Target, skillCodes, example.Dependencies, statuses)
