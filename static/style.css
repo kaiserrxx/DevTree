@@ -55,3 +55,13 @@ svg a {
     font-weight: bold;
     margin-top: 20px;
 }
+
+.analytics-link {
+    color: #93c5fd;
+}
+
+.analytics-list {
+    width: fit-content;
+    margin-inline: auto;
+    text-align: left;
+}
