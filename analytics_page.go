@@ -2,14 +2,10 @@ package main
 
 import (
 	"context"
-	"errors"
 	"html/template"
 	"log"
 	"net/http"
 	"time"
-
-	"github.com/jackc/pgx/v5/pgconn"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type analyticsSkill struct {
@@ -29,59 +25,11 @@ type analyticsProblem struct {
 	Label string
 }
 
-func loadAnalyticsCatalog(ctx context.Context, db *pgxpool.Pool) (analyticsCatalog, error) {
-	rows, err := db.Query(ctx, `
-		SELECT s.code, s.name, COALESCE(p.status, 'not_started'), p.first_studied_at,
-			ARRAY(
-				SELECT prerequisite.code
-				FROM public.dependencies AS d
-				JOIN public.skills AS prerequisite ON prerequisite.id = d.prerequisite_id
-				WHERE d.skill_id = s.id
-				ORDER BY prerequisite.id
-			)
-		FROM public.skills AS s
-		LEFT JOIN public.skill_progress AS p ON p.skill_id = s.id AND p.profile_id = 'demo'
-		ORDER BY s.id
-	`)
-	if err != nil {
-		return analyticsCatalog{}, err
-	}
-	defer rows.Close()
-
-	catalog := analyticsCatalog{
-		Skills:   make(map[string]analyticsSkill),
-		Progress: make(map[string]skillProgress),
-	}
-	for rows.Next() {
-		var skill analyticsSkill
-		var progress skillProgress
-		var prerequisites []string
-		if err := rows.Scan(&skill.Code, &skill.Name, &progress.Status, &progress.FirstStudiedAt, &prerequisites); err != nil {
-			return analyticsCatalog{}, err
-		}
-		catalog.Codes = append(catalog.Codes, skill.Code)
-		catalog.Skills[skill.Code] = skill
-		catalog.Progress[skill.Code] = progress
-		for _, code := range prerequisites {
-			catalog.Dependencies = append(catalog.Dependencies, skillDependency{SkillCode: skill.Code, PrerequisiteCode: code})
-		}
-	}
-	if err := rows.Err(); err != nil {
-		return analyticsCatalog{}, err
-	}
-	return catalog, nil
-}
-
 func analyticsHandler(tmpl *template.Template, load func(context.Context) (analyticsCatalog, error)) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		catalog, err := load(r.Context())
 		if err != nil {
 			log.Println("Ошибка получения данных для аналитики:", err)
-			var dbError *pgconn.PgError
-			if errors.As(err, &dbError) && dbError.Code == "42P01" {
-				http.Error(w, "Для аналитики нужны таблицы DevTree и миграция skill_progress.", http.StatusServiceUnavailable)
-				return
-			}
 			http.Error(w, "Не удалось получить данные для аналитики.", http.StatusInternalServerError)
 			return
 		}

@@ -1,4 +1,3 @@
-BEGIN;
 
 CREATE TABLE IF NOT EXISTS public.skill_progress (
     profile_id text NOT NULL,
@@ -25,4 +24,3 @@ SELECT 'demo', skill_id, 'studied', studied_at
 FROM public.progress
 ON CONFLICT (profile_id, skill_id) DO NOTHING;
 
-COMMIT;

@@ -65,18 +65,18 @@
     <p>{{.Description}}</p>
 
 {{if .Selected}}
-<form method="POST">
-    <button type="submit"
-            name="action"
-            value="{{if .Studied}}remove{{else}}add{{end}}">
-
-        {{if .Studied}}
-            Снять отметку
-        {{else}}
-            Отметить изученным
-        {{end}}
-
-    </button>
+<form method="POST" action="/progress">
+    <input type="hidden" name="skill_code" value="{{.SkillCode}}">
+    <label for="status">Статус навыка</label>
+    <select id="status" name="status">
+        <option value="not_started"{{if eq .Status "not_started"}} selected{{end}}>Не начато</option>
+        <option value="started"{{if eq .Status "started"}} selected{{end}}>Начал изучать</option>
+        <option value="almost_done"{{if eq .Status "almost_done"}} selected{{end}}>Почти изучено</option>
+        <option value="studied"{{if eq .Status "studied"}} selected{{end}}>Изучено</option>
+        <option value="needs_practice"{{if eq .Status "needs_practice"}} selected{{end}}>Плохо с практикой</option>
+        <option value="not_understood"{{if eq .Status "not_understood"}} selected{{end}}>Не понял тему</option>
+    </select>
+    <button type="submit">Сохранить</button>
 </form>
 {{end}}
 
