@@ -1,0 +1,74 @@
+{
+  "order": 17,
+  "track": "Python Backend",
+  "intro": "Обработчик получает параметры, а модель описывает допустимые данные запроса.",
+  "goals": [
+    "Добавь GET /healthz и прогони POST /tasks из /docs."
+  ],
+  "diagram": {
+    "caption": "Как проходит работа",
+    "steps": [
+      {
+        "title": "Вход",
+        "text": "Возьми учебный пример."
+      },
+      {
+        "title": "Обработка",
+        "text": "FastAPI"
+      },
+      {
+        "title": "Результат",
+        "text": "Проверь ожидаемое поведение."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": "Как это работает",
+      "paragraphs": [
+        "Сохрани в main.py. Установи fastapi и uvicorn в окружение и запусти python -m uvicorn main:app. Этот пример проверяет ввод и возвращает представление задачи; запись добавим следующим шагом."
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "Пример",
+      "language": "Python",
+      "code": [
+        "from fastapi import FastAPI, HTTPException",
+        "from pydantic import BaseModel, Field",
+        "",
+        "app = FastAPI()",
+        "",
+        "class TaskInput(BaseModel):",
+        "    title: str = Field(min_length=1, max_length=120)",
+        "",
+        "@app.post(\"/tasks\", status_code=201)",
+        "def create_task(task: TaskInput):",
+        "    title = task.title.strip()",
+        "    if not title:",
+        "        raise HTTPException(422, \"Название обязательно\")",
+        "    return {\"title\": title, \"done\": False}"
+      ],
+      "explain": "Допустимое название возвращает 201, пустая строка и отсутствующее поле — 422."
+    }
+  ],
+  "practice": {
+    "task": "Добавь GET /healthz и прогони POST /tasks из /docs.",
+    "steps": [],
+    "check": "Допустимое название возвращает 201, пустая строка и отсутствующее поле — 422.",
+    "hint": "Сохрани в main.py. Установи fastapi и uvicorn в окружение и запусти python -m uvicorn main:app. Этот пример проверяет ввод и возвращает представление задачи; запись добавим следующим шагом."
+  },
+  "review": [
+    {
+      "question": "Как понять, что задание выполнено?",
+      "answer": "Допустимое название возвращает 201, пустая строка и отсутствующее поле — 422."
+    }
+  ],
+  "reading": [
+    {
+      "label": "Документация",
+      "url": "https://fastapi.tiangolo.com/tutorial/"
+    }
+  ]
+}

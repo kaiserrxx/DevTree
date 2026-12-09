@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Дерево навыков · DevTree</title>
+    <link rel="stylesheet" href="/static/account.css">
+    <link rel="stylesheet" href="/static/learning.css">
+    <script defer src="/static/skill_tree.js"></script>
+</head>
+<body class="study-page">
+    <main class="study-shell">
+        {{template "site-nav" "tree"}}
+
+        <header class="study-header">
+            <div>
+                <h1>Дерево навыков</h1>
+                {{if .Track.Goal}}
+                <p>{{.Track.Name}} · <a href="/analytics?skill={{.Track.Goal}}">Весь маршрут до цели</a></p>
+                {{if .Remaining}}{{with index .Remaining 0}}<p>Следующий шаг — <a href="/?skill={{.Code}}#skill-detail">{{.Name}}</a></p>{{end}}
+                {{else}}<p>Цель достигнута. Все навыки маршрута изучены.</p>{{end}}
+                <p>{{if .ShowAll}}<a href="/">Показать мой маршрут</a>{{else}}<a href="/?all=1">Показать все навыки</a>{{end}}</p>
+                {{else}}<p>Выбери навык или <a href="/learning-track">укажи цель обучения</a>.</p>{{end}}
+            </div>
+            <div class="tree-progress">
+                <label for="tree-progress">Изучено <strong>{{.Completed}} из {{.Total}}</strong></label>
+                <progress id="tree-progress" max="100" value="{{.Percent}}">{{.Percent}}%</progress>
+            </div>
+        </header>
+
+        <div class="tree-layout">
+            <aside class="skill-detail study-card" id="skill-detail" aria-labelledby="skill-detail-title">
+                {{with .Skill}}
+                <h2 id="skill-detail-title">{{.Name}}</h2>
+                <p>{{.Description}}</p>
+
+                {{if .HasLesson}}
+                <a class="study-button" href="/learn/{{.Code}}">Начать изучение</a>
+                {{end}}
+
+                {{if .Prerequisites}}
+                <h3>Перед этим</h3>
+                <ul class="prerequisite-links">
+                    {{range .Prerequisites}}
+                    <li><a href="/?skill={{.Code}}#skill-detail">{{.Name}}</a></li>
+                    {{end}}
+                </ul>
+                {{end}}
+
+                <form class="skill-status-form" method="post" action="/progress">
+                    <input type="hidden" name="skill_code" value="{{.Code}}">
+                    <label for="skill-status">Мой статус</label>
+                    <select id="skill-status" name="status">
+                        <option value="not_started"{{if eq .Status "not_started"}} selected{{end}}>Не начато</option>
+                        <option value="started"{{if eq .Status "started"}} selected{{end}}>Начал изучать</option>
+                        <option value="almost_done"{{if eq .Status "almost_done"}} selected{{end}}>Почти изучено</option>
+                        <option value="studied"{{if eq .Status "studied"}} selected{{end}}>Изучено</option>
+                        <option value="needs_practice"{{if eq .Status "needs_practice"}} selected{{end}}>Плохо с практикой</option>
+                        <option value="not_understood"{{if eq .Status "not_understood"}} selected{{end}}>Не понял тему</option>
+                    </select>
+                    <button class="study-button study-button-secondary" type="submit">Сохранить</button>
+                </form>
+                {{else}}
+                <h2 id="skill-detail-title">Выбери навык</h2>
+                <p>Нажми на карточку, чтобы увидеть описание, нужные темы и ссылку на урок.</p>
+                {{end}}
+            </aside>
+
+            <div class="skill-graph" id="skill-graph">
+                <canvas aria-hidden="true"></canvas>
+                {{range .Levels}}
+                <ul class="skill-graph-level">
+                    {{range .}}
+                    <li>
+                        <a class="skill-node{{if .Required}} skill-required{{end}}" data-code="{{.Code}}" data-prerequisites="{{range .Prerequisites}}{{.Code}} {{end}}" href="/?skill={{.Code}}{{if $.ShowAll}}&amp;all=1{{end}}#skill-detail"{{if .Selected}} aria-current="true"{{end}}>
+                            <strong>{{.Name}}</strong>
+                            {{if .Required}}<span class="skill-required-label">Перед выбранным навыком</span>{{end}}
+                            <span class="skill-state {{.Status}}">{{.StatusLabel}}</span>
+                        </a>
+                    </li>
+                    {{end}}
+                </ul>
+                {{end}}
+            </div>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,158 @@
+{
+  "order": 14,
+  "track": "Запуск проекта",
+  "intro": "Соберём DevTree в образ и запустим Go вместе с PostgreSQL. Отдельно разберём, где живёт код, как сервисы находят друг друга и почему данные переживают пересоздание контейнера.",
+  "goals": [
+    "Различать образ, запущенный контейнер и том данных.",
+    "Собирать Go в многоступенчатом Dockerfile и переносить шаблоны в итоговый образ.",
+    "Связывать сервисы в Compose, ждать готовности базы и читать журнал запуска."
+  ],
+  "diagram": {
+    "caption": "Как запрос попадёт к базе в Compose",
+    "steps": [
+      {
+        "title": "Браузер",
+        "text": "Открывает localhost:8080 на компьютере."
+      },
+      {
+        "title": "Сервис web",
+        "text": "Запускает Go и обращается к db:5432."
+      },
+      {
+        "title": "Сервис db",
+        "text": "Выполняет запрос PostgreSQL."
+      },
+      {
+        "title": "Том pgdata",
+        "text": "Хранит файлы базы между перезапусками."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": "Образ, контейнер и контекст сборки",
+      "paragraphs": [
+        "Образ содержит файлы и команду запуска. Контейнер — запущенный экземпляр этого образа со своей средой процессов. Dockerfile описывает сборку. Контекст сборки — папка, из которой COPY берёт файлы, поэтому указывай нужный каталог проекта.",
+        "В многоступенчатой сборке один этап использует Go и собирает бинарник, а финальному нужны бинарник и необходимые файлы. У DevTree миграции и уроки встроены в бинарник, шаблоны и статика читаются из файлов. Их нужно положить рядом с приложением и выбрать правильный WORKDIR."
+      ]
+    },
+    {
+      "title": "Сеть, порты и настройки",
+      "paragraphs": [
+        "Сервисы в одной сети Compose обращаются друг к другу по имени. Внутри web адрес PostgreSQL — db:5432, а localhost указывал бы на сам web. Браузер на компьютере использует опубликованный порт. Базе не обязательно публиковать свой порт, чтобы Go мог с ней работать.",
+        "Переменные окружения PostgreSQL задают настройки начальной базы. Переменные PG* у Go задают подключение к ней. Значения должны совпадать. Используй файл окружения локально или секреты среды развёртывания. В репозитории можно хранить пример файла со списком имён переменных."
+      ]
+    },
+    {
+      "title": "Готовность базы и постоянство данных",
+      "paragraphs": [
+        "Запущенный контейнер PostgreSQL ещё может инициализировать базу. Healthcheck с pg_isready помогает дождаться готовности, а зависимость service_healthy задерживает запуск web. Правильность учётных данных Go всё равно проверяет своим Ping.",
+        "По умолчанию файлы, записанные в слой контейнера, привязаны к этому экземпляру. Именованный том позволяет подключить те же данные к новому контейнеру. Команда docker compose down сохраняет именованный том, если не просить его удалить. Для сохранения данных также нужны отдельные резервные копии."
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "Многоступенчатая сборка DevTree",
+      "language": "Dockerfile · пример",
+      "code": [
+        "ARG GO_VERSION",
+        "FROM golang:${GO_VERSION}-alpine AS build",
+        "WORKDIR /src",
+        "",
+        "COPY go.mod go.sum ./",
+        "RUN go mod download",
+        "COPY *.go ./",
+        "COPY migrations/ ./migrations/",
+        "COPY lessons/ ./lessons/",
+        "RUN CGO_ENABLED=0 go build -trimpath -o /out/devtree .",
+        "",
+        "FROM alpine:3.22",
+        "RUN addgroup -S app && adduser -S -G app app && apk add --no-cache ca-certificates",
+        "WORKDIR /app",
+        "COPY --from=build /out/devtree ./devtree",
+        "COPY templates/ ./templates/",
+        "COPY static/ ./static/",
+        "USER app",
+        "CMD [\"./devtree\"]"
+      ],
+      "explain": "Сохрани в Dockerfile для учебного запуска. GO_VERSION должен соответствовать версии из go.mod. Пример копирует исходники, миграции и уроки явно, а на этапе запуска добавляет файлы, которые Go читает по относительным путям."
+    },
+    {
+      "title": "Два сервиса в одной сети",
+      "language": "YAML · compose.yaml",
+      "code": [
+        "services:",
+        "  db:",
+        "    image: postgres:16-alpine",
+        "    environment:",
+        "      POSTGRES_DB: devtree",
+        "      POSTGRES_USER: devtree",
+        "      POSTGRES_PASSWORD: \"${DEVTREE_DB_PASSWORD:?Set DEVTREE_DB_PASSWORD}\"",
+        "    volumes:",
+        "      - pgdata:/var/lib/postgresql/data",
+        "    healthcheck:",
+        "      test: [\"CMD\", \"pg_isready\", \"-U\", \"devtree\", \"-d\", \"devtree\"]",
+        "      interval: 3s",
+        "      timeout: 3s",
+        "      retries: 15",
+        "",
+        "  web:",
+        "    build:",
+        "      context: .",
+        "      args:",
+        "        GO_VERSION: \"${GO_VERSION:?Set GO_VERSION from go.mod}\"",
+        "    ports:",
+        "      - \"127.0.0.1:8080:8080\"",
+        "    environment:",
+        "      PGHOST: db",
+        "      PGPORT: \"5432\"",
+        "      PGDATABASE: devtree",
+        "      PGUSER: devtree",
+        "      PGPASSWORD: \"${DEVTREE_DB_PASSWORD:?Set DEVTREE_DB_PASSWORD}\"",
+        "      PGSSLMODE: disable",
+        "    depends_on:",
+        "      db:",
+        "        condition: service_healthy",
+        "",
+        "volumes:",
+        "  pgdata:"
+      ],
+      "explain": "Это локальная конфигурация. Задай GO_VERSION и DEVTREE_DB_PASSWORD в окружении, проверь свободен ли локальный порт 8080 и выполни docker compose up --build. PostgreSQL доступна веб-сервису внутри сети Compose, браузеру опубликован только порт Go на локальном адресе."
+    }
+  ],
+  "practice": {
+    "task": "Запусти учебную сборку и проверь, что прогресс остаётся в томе.",
+    "steps": [
+      "Положи Dockerfile и compose.yaml рядом с go.mod в учебной ветке. Передай две переменные окружения.",
+      "После docker compose up --build открой DevTree, создай учебный аккаунт и отметь навык.",
+      "Останови стек через docker compose down, подними снова и войди в аккаунт."
+    ],
+    "check": "Отметка сохранилась после пересоздания контейнеров. docker compose logs web показывает запуск сервера и подключение к базе.",
+    "hint": "Если web завершается, сначала посмотри docker compose ps и docker compose logs web db. Для проблемы с адресом проверь, что PGHOST равен db, а порт приложения на компьютере свободен."
+  },
+  "review": [
+    {
+      "question": "Почему внутри web не подходит PGHOST=localhost?",
+      "answer": "localhost указывает на тот же контейнер. Имя db разрешается внутри сети Compose в адрес другого сервиса."
+    },
+    {
+      "question": "Зачем копировать templates и static на финальном этапе Dockerfile?",
+      "answer": "DevTree читает эти файлы при запуске и во время веб-запросов. Бинарник включает миграции и уроки, но не эти папки."
+    },
+    {
+      "question": "Чем именованный том отличается от образа приложения?",
+      "answer": "Образ определяет запускаемые файлы. Том хранит изменяемое состояние базы между запусками независимо от образа Go."
+    }
+  ],
+  "reading": [
+    {
+      "label": "Docker: многоступенчатая сборка",
+      "url": "https://docs.docker.com/build/building/multi-stage/"
+    },
+    {
+      "label": "Docker Compose: порядок запуска",
+      "url": "https://docs.docker.com/compose/how-tos/startup-order/"
+    }
+  ]
+}

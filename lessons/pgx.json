@@ -1,0 +1,174 @@
+{
+  "order": 11,
+  "track": "Сервер и проверка",
+  "intro": "Подключим Go к таблицам из урока PostgreSQL. Приложение получит пул соединений, научится читать строки и перенесёт атомарное завершение задачи из SQL в код.",
+  "goals": [
+    "Создавать пул pgxpool и проверять соединение при запуске.",
+    "Выбирать QueryRow, Query и Exec, проверять ErrNoRows и ошибки обхода строк.",
+    "Передавать значения параметрами и сохранять связанные изменения в одной транзакции."
+  ],
+  "diagram": {
+    "caption": "Путь запроса из Go в PostgreSQL",
+    "steps": [
+      {
+        "title": "Обработчик",
+        "text": "Передаёт контекст и параметры операции."
+      },
+      {
+        "title": "pgxpool",
+        "text": "Берёт доступное соединение с базой."
+      },
+      {
+        "title": "PostgreSQL",
+        "text": "Исполняет SQL с параметрами."
+      },
+      {
+        "title": "Go",
+        "text": "Scan превращает поля результата в значения."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": "Пул соединений и настройки",
+      "paragraphs": [
+        "Открывать соединение на каждый HTTP-запрос дорого и неудобно. Пул держит несколько соединений и выдаёт их по мере надобности. Создай pgxpool один раз при запуске, передай его обработчикам и закрой, когда приложение завершилось.",
+        "Создание пула и фактическое соединение с базой — разные этапы. Ping проверяет сетевой доступ и настройки. Учебный вариант pgxpool.New(ctx, \"\") читает параметры PostgreSQL из окружения. Задай PGHOST, PGPORT, PGUSER, PGDATABASE и передай реальный пароль безопасным способом; не добавляй его в учебный код или git."
+      ]
+    },
+    {
+      "title": "Одна строка, набор строк и изменение",
+      "paragraphs": [
+        "QueryRow удобен для чтения одной задачи или INSERT ... RETURNING. Ошибка такого запроса возвращается при Scan. Если подходящей строки нет, pgx возвращает ErrNoRows. Его можно перевести в ожидаемое «задача не найдена».",
+        "Query отдаёт Rows. Закрой Rows через defer, перебери Next и проверь Err после цикла. Exec используй для команд, где тебе нужны сведения о выполнении, например RowsAffected после UPDATE. Сопоставляй порядок столбцов в SELECT и указателей в Scan."
+      ]
+    },
+    {
+      "title": "Параметры, контекст и транзакция",
+      "paragraphs": [
+        "Подставляй значения с помощью плейсхолдеров $1, $2 и следующих. Передавай их аргументами метода pgx. SQL-структура остаётся читаемой даже тогда, когда название задачи содержит кавычки. Имена столбцов и направления сортировки выбирай из заранее заданных вариантов.",
+        "Передавай контекст HTTP-запроса, чтобы база могла завершать работу при отмене. Для транзакции выполняй все её операции через переданный tx, включая запись события. Вызов через db внутри такой функции возьмёт отдельное соединение и выйдет за границу транзакции."
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "Подключить пул и прочитать задачу по ID",
+      "language": "Go · main.go",
+      "code": [
+        "package main",
+        "",
+        "import (",
+        "    \"context\"",
+        "    \"errors\"",
+        "    \"fmt\"",
+        "    \"log\"",
+        "    \"time\"",
+        "",
+        "    \"github.com/jackc/pgx/v5\"",
+        "    \"github.com/jackc/pgx/v5/pgxpool\"",
+        ")",
+        "",
+        "func main() {",
+        "    if err := run(); err != nil {",
+        "        log.Fatal(err)",
+        "    }",
+        "}",
+        "",
+        "func run() error {",
+        "    ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)",
+        "    defer cancel()",
+        "",
+        "    db, err := pgxpool.New(ctx, \"\")",
+        "    if err != nil {",
+        "        return fmt.Errorf(\"настроить пул: %w\", err)",
+        "    }",
+        "    defer db.Close()",
+        "    if err := db.Ping(ctx); err != nil {",
+        "        return fmt.Errorf(\"подключиться к PostgreSQL: %w\", err)",
+        "    }",
+        "",
+        "    var title string",
+        "    var done bool",
+        "    id := int64(1)",
+        "    err = db.QueryRow(ctx, \"SELECT title, done FROM workshop.tasks WHERE id = $1\", id).",
+        "        Scan(&title, &done)",
+        "    if errors.Is(err, pgx.ErrNoRows) {",
+        "        fmt.Printf(\"Задача %d не найдена\\n\", id)",
+        "        return nil",
+        "    }",
+        "    if err != nil {",
+        "        return fmt.Errorf(\"прочитать задачу %d: %w\", id, err)",
+        "    }",
+        "    fmt.Printf(\"%s, выполнена: %t\\n\", title, done)",
+        "    return nil",
+        "}"
+      ],
+      "explain": "В отдельном Go-модуле установи go get github.com/jackc/pgx/v5/pgxpool. Задай настройки той учебной базы, где создана workshop.tasks. Подставь нужный ID. Для неизвестного ID будет сообщение об отсутствии задачи."
+    },
+    {
+      "title": "Одна транзакция для статуса и события",
+      "language": "Go · добавить к примеру",
+      "code": [
+        "func completeTask(ctx context.Context, db *pgxpool.Pool, id int64) (bool, error) {",
+        "    changed := false",
+        "    err := pgx.BeginFunc(ctx, db, func(tx pgx.Tx) error {",
+        "        result, err := tx.Exec(ctx,",
+        "            \"UPDATE workshop.tasks SET done = true WHERE id = $1 AND NOT done\", id)",
+        "        if err != nil {",
+        "            return err",
+        "        }",
+        "        if result.RowsAffected() == 0 {",
+        "            return nil",
+        "        }",
+        "        _, err = tx.Exec(ctx,",
+        "            \"INSERT INTO workshop.task_events (task_id, action) VALUES ($1, 'completed')\", id)",
+        "        if err == nil {",
+        "            changed = true",
+        "        }",
+        "        return err",
+        "    })",
+        "    if err != nil {",
+        "        return false, fmt.Errorf(\"завершить задачу %d: %w\", id, err)",
+        "    }",
+        "    return changed, nil",
+        "}"
+      ],
+      "explain": "Вызови для незавершённой задачи. Первый успешный вызов вернёт true, следующий — false. False также возможен для отсутствующего ID; если API должен их различать, введи отдельную проверку существования и продумай состояние при конкуренции."
+    }
+  ],
+  "practice": {
+    "task": "Добавь функцию чтения последних открытых задач.",
+    "steps": [
+      "Выполни параметризованный SELECT из workshop.tasks с WHERE done = false и LIMIT $1.",
+      "Просканируй id, title и done через Rows.Next и Rows.Scan.",
+      "Укажи сортировку по created_at DESC, id DESC, проверь Rows.Err и убедись, что Rows закрываются."
+    ],
+    "check": "Результат содержит не больше указанного числа задач, завершённые задачи пропущены, порядок совпадает с запросом в Query Tool.",
+    "hint": "Для пустого результата верни пустой срез. Если позже отдашь его клиенту как JSON, он получит [] при инициализации через make."
+  },
+  "review": [
+    {
+      "question": "Где проверять ошибку QueryRow?",
+      "answer": "При вызове Scan. Там же можно отличить pgx.ErrNoRows от сбоя базы."
+    },
+    {
+      "question": "Что проверять после цикла Rows.Next?",
+      "answer": "Rows.Err. Next может закончиться как после последней строки, так и при ошибке чтения."
+    },
+    {
+      "question": "Что случится, если часть запросов в BeginFunc выполнить через db?",
+      "answer": "Они могут пойти по другому соединению и не войти в текущую транзакцию. Для атомарных действий используй только tx."
+    }
+  ],
+  "reading": [
+    {
+      "label": "Go Packages: pgxpool",
+      "url": "https://pkg.go.dev/github.com/jackc/pgx/v5/pgxpool"
+    },
+    {
+      "label": "Go Packages: pgx и BeginFunc",
+      "url": "https://pkg.go.dev/github.com/jackc/pgx/v5"
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{if .Skill}}{{.Skill.Name}}{{else}}Обучение{{end}} · DevTree</title>
+    <link rel="stylesheet" href="/static/account.css">
+    <link rel="stylesheet" href="/static/learning.css">
+    <script defer src="/static/lesson.js"></script>
+</head>
+<body class="study-page">
+    <main class="study-shell">
+        {{template "site-nav" "learn"}}
+
+        {{if .Lesson}}
+        <div class="lesson-layout">
+            <aside class="lesson-sidebar study-card">
+                <a href="/learn">← Все уроки</a>
+                <nav aria-label="Содержание урока">
+                    <ul>
+                        <li><a href="#overview">Цели и схема</a></li>
+                        <li><a href="#theory">Теория</a></li>
+                        <li><a href="#examples">Примеры</a></li>
+                        <li><a href="#practice">Практика</a></li>
+                        <li><a href="#review">Самопроверка</a></li>
+                        <li><a href="#reading">Материалы</a></li>
+                    </ul>
+                </nav>
+                {{if .Skill.Prerequisites}}
+                <h2>Перед этим</h2>
+                <ul>
+                    {{range .Skill.Prerequisites}}
+                    <li><a href="/?skill={{.Code}}#skill-detail">{{.Name}}</a></li>
+                    {{end}}
+                </ul>
+                {{end}}
+            </aside>
+
+            <article class="lesson-content">
+                <header class="study-header lesson-header">
+                    <div>
+                        <p class="lesson-track">{{.Lesson.Track}}</p>
+                        <h1>{{.Skill.Name}}</h1>
+                        <p>{{.Lesson.Intro}}</p>
+                    </div>
+                </header>
+
+                {{with .Lesson}}
+                <section class="study-card" id="overview">
+                    <h2>Чему научишься</h2>
+                    <ul>{{range .Goals}}<li>{{.}}</li>{{end}}</ul>
+
+                    <figure class="lesson-diagram">
+                        <figcaption>{{.Diagram.Caption}}</figcaption>
+                        <ol class="diagram-flow">
+                            {{range .Diagram.Steps}}
+                            <li>
+                                <strong>{{.Title}}</strong>
+                                <span>{{.Text}}</span>
+                            </li>
+                            {{end}}
+                        </ol>
+                    </figure>
+                </section>
+
+                <section class="study-card" id="theory">
+                    <h2>Теория</h2>
+                    {{range .Sections}}
+                    <h3>{{.Title}}</h3>
+                    {{range .Paragraphs}}<p>{{.}}</p>{{end}}
+                    {{end}}
+                </section>
+
+                <section class="study-card" id="examples">
+                    <h2>Примеры</h2>
+                    {{range .Examples}}
+                    <figure class="code-example">
+                        <figcaption>
+                            <strong>{{.Title}}</strong>
+                            <span>{{.Language}}</span>
+                            <button class="copy-code" type="button" hidden>Скопировать код</button>
+                        </figcaption>
+                        <pre tabindex="0"><code>{{range .Code}}{{println .}}{{end}}</code></pre>
+                    </figure>
+                    <p>{{.Explain}}</p>
+                    {{end}}
+                </section>
+
+                <section class="study-card" id="practice">
+                    <h2>Практика</h2>
+                    <p>{{.Practice.Task}}</p>
+                    <ol>{{range .Practice.Steps}}<li>{{.}}</li>{{end}}</ol>
+                    <p class="practice-check"><strong>Как проверить.</strong> {{.Practice.Check}}</p>
+                    <details>
+                        <summary>Подсказка</summary>
+                        <p>{{.Practice.Hint}}</p>
+                    </details>
+                </section>
+
+                <section class="study-card" id="review">
+                    <h2>Самопроверка</h2>
+                    {{range .Review}}
+                    <details>
+                        <summary>{{.Question}}</summary>
+                        <p>{{.Answer}}</p>
+                    </details>
+                    {{end}}
+                </section>
+
+                <section class="study-card" id="reading">
+                    <h2>Материалы</h2>
+                    <ul>{{range .Reading}}<li><a href="{{.URL}}">{{.Label}}</a></li>{{end}}</ul>
+                </section>
+                {{end}}
+
+                <footer class="lesson-actions">
+                    <a class="study-button" href="/?skill={{.Skill.Code}}#skill-detail">К навыку и статусу</a>
+                    <a class="study-button study-button-secondary" href="/analytics?skill={{.Skill.Code}}">Маршрут к навыку</a>
+                </footer>
+            </article>
+        </div>
+        {{else}}
+        <header class="study-header">
+            <div>
+                <h1>Обучение</h1>
+                <p>Пройди разделы по порядку или открой нужную тему. В каждом уроке есть схема, код и практика.</p>
+            </div>
+        </header>
+        {{range .Groups}}
+        <section class="catalog-track">
+            <h2>{{.Title}}</h2>
+            <ul class="lesson-grid">
+                {{range .Nodes}}
+                <li class="study-card">
+                    <h3><a href="/learn/{{.Code}}">{{.Name}}</a></h3>
+                    <p>{{.Description}}</p>
+                    <span class="skill-state {{.Status}}">{{.StatusLabel}}</span>
+                </li>
+                {{end}}
+            </ul>
+        </section>
+        {{end}}
+        {{end}}
+    </main>
+</body>
+</html>

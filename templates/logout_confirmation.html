@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Подтверждение выхода · DevTree</title>
+    <link rel="stylesheet" href="/static/account.css">
+</head>
+<body class="account-page">
+    <main class="account-card">
+        <h1>Выйти из аккаунта?</h1>
+        <p>Сохранённый прогресс останется в аккаунте.</p>
+        <form class="logout-actions" method="post" action="/logout">
+            <a class="logout-cancel" href="{{.}}">Нет</a>
+            <button type="submit">Да, выйти</button>
+        </form>
+    </main>
+</body>
+</html>

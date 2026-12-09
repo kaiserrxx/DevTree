@@ -11,7 +11,10 @@
         {{template "site-nav" "profile"}}
         <p class="account-brand">DevTree</p>
         <h1>Профиль</h1>
-        <p><strong>{{.Name}}</strong><br>{{.Email}}</p>
+        <p><strong>Имя:</strong> {{.Name}}<br><strong>Почта:</strong> {{.Email}}</p>
+        <p><strong>Направление:</strong> {{if .Track.Name}}{{.Track.Name}}{{else}}Не выбрано{{end}}<br>
+            <a class="profile-skill-link" href="/learning-track">Изменить направление</a>
+        </p>
 
         <h2>Прогресс</h2>
         <label for="profile-progress">Изучено {{.Summary.StudiedCount}} из {{.Summary.TotalCount}} ({{.Percent}}%)</label>

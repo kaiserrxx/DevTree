@@ -109,7 +109,7 @@ func (a *accountHandlers) register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	setSessionCookie(w, r, token)
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	http.Redirect(w, r, "/learning-track", http.StatusSeeOther)
 }
 
 func (a *accountHandlers) login(w http.ResponseWriter, r *http.Request) {

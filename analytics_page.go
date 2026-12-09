@@ -9,11 +9,13 @@ import (
 )
 
 type analyticsSkill struct {
-	Code string
-	Name string
+	Code        string
+	Name        string
+	Description string
 }
 
 type analyticsCatalog struct {
+	Track        string
 	Codes        []string
 	Skills       map[string]analyticsSkill
 	Dependencies []skillDependency
@@ -36,6 +38,9 @@ func analyticsHandler(tmpl *template.Template, load func(context.Context) (analy
 		}
 
 		target := r.URL.Query().Get("skill")
+		if target == "" {
+			target = findCareerTrack(catalog.Track).Goal
+		}
 		if target == "" {
 			if _, ok := catalog.Skills["rest"]; ok {
 				target = "rest"

@@ -13,6 +13,7 @@ func (a *accountHandlers) profilePage(page *template.Template) http.HandlerFunc 
 		userID, _ := ctx.Value(accountUserKey{}).(int64)
 
 		var data struct {
+			Track    careerTrack
 			Name     string
 			Email    string
 			Percent  int
@@ -31,6 +32,7 @@ func (a *accountHandlers) profilePage(page *template.Template) http.HandlerFunc 
 			accountError(w, err)
 			return
 		}
+		data.Track = findCareerTrack(catalog.Track)
 		data.Summary = summarizeProgress(catalog.Codes, catalog.Progress, time.Now())
 		if data.Summary.TotalCount > 0 {
 			data.Percent = 100 * data.Summary.StudiedCount / data.Summary.TotalCount

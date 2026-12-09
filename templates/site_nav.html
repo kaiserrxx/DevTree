@@ -1,10 +1,21 @@
 {{define "site-nav"}}
 <nav class="site-nav" aria-label="Разделы DevTree">
     <a href="/"{{if eq . "tree"}} aria-current="page"{{end}}>Дерево</a>
+    <a href="/learn"{{if eq . "learn"}} aria-current="page"{{end}}>Обучение</a>
     <a href="/profile"{{if eq . "profile"}} aria-current="page"{{end}}>Профиль</a>
     <a href="/analytics"{{if eq . "analytics"}} aria-current="page"{{end}}>Аналитика</a>
-    <form method="post" action="/logout">
+    <form method="get" action="/logout" id="logout-request">
+        <input type="hidden" name="from" value="{{.}}">
         <button type="submit">Выйти</button>
     </form>
 </nav>
+<dialog class="logout-dialog" id="logout-dialog" aria-labelledby="logout-title" aria-describedby="logout-note">
+    <h2 id="logout-title">Выйти из аккаунта?</h2>
+    <p id="logout-note">Сохранённый прогресс останется в аккаунте.</p>
+    <form class="logout-actions" method="post" action="/logout">
+        <button class="logout-cancel" formmethod="dialog" type="submit" autofocus>Нет</button>
+        <button type="submit">Да, выйти</button>
+    </form>
+</dialog>
+<script defer src="/static/site_nav.js"></script>
 {{end}}
