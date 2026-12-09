@@ -1,0 +1,69 @@
+{
+  "order": 22,
+  "track": "Веб-интерфейс",
+  "intro": "Браузер считывает данные формы, отправляет JSON и обновляет список после ответа API.",
+  "goals": [
+    "Добавь загрузку GET /tasks при открытии страницы и обновляй список после успешного POST."
+  ],
+  "diagram": {
+    "caption": "Как проходит работа",
+    "steps": [
+      {
+        "title": "Вход",
+        "text": "Возьми учебный пример."
+      },
+      {
+        "title": "Обработка",
+        "text": "Интерфейс и fetch"
+      },
+      {
+        "title": "Результат",
+        "text": "Проверь ожидаемое поведение."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": "Как это работает",
+      "paragraphs": [
+        "Раздавай HTML и API с одного адреса и порта. Вызывай createTask при submit. Покажи результат или ошибку через textContent; отправку временно блокируй, пока ждёшь ответ."
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "Пример",
+      "language": "JavaScript",
+      "code": [
+        "async function createTask(title) {",
+        "    const response = await fetch(\"/tasks\", {",
+        "        method: \"POST\",",
+        "        headers: {\"Content-Type\": \"application/json\"},",
+        "        body: JSON.stringify({title}),",
+        "    });",
+        "    if (!response.ok) throw new Error(\"Сервер отклонил задачу\");",
+        "    return response.json();",
+        "}"
+      ],
+      "explain": "При 201 задача появляется. При ответе 400 или 422 список сохраняется и видна ошибка."
+    }
+  ],
+  "practice": {
+    "task": "Добавь загрузку GET /tasks при открытии страницы и обновляй список после успешного POST.",
+    "steps": [],
+    "check": "При 201 задача появляется. При ответе 400 или 422 список сохраняется и видна ошибка.",
+    "hint": "Раздавай HTML и API с одного адреса и порта. Вызывай createTask при submit. Покажи результат или ошибку через textContent; отправку временно блокируй, пока ждёшь ответ."
+  },
+  "review": [
+    {
+      "question": "Как понять, что задание выполнено?",
+      "answer": "При 201 задача появляется. При ответе 400 или 422 список сохраняется и видна ошибка."
+    }
+  ],
+  "reading": [
+    {
+      "label": "Документация",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+    }
+  ]
+}

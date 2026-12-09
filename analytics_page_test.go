@@ -16,7 +16,13 @@ func TestAnalyticsPageShowsRemainingRoute(t *testing.T) {
 		skills[code] = analyticsSkill{Code: code, Name: code}
 	}
 
-	tmpl := template.Must(template.ParseFiles("templates/analytics.html"))
+	tmpl, err := template.ParseFiles("templates/analytics.html", "templates/site_nav.html")
+	if err != nil {
+		t.Fatalf("не удалось загрузить шаблоны аналитики: %v", err)
+	}
+	if tmpl.Lookup("site-nav") == nil {
+		t.Fatal("шаблон site-nav отсутствует в templates/site_nav.html")
+	}
 	handler := analyticsHandler(tmpl, func(context.Context) (analyticsCatalog, error) {
 		return analyticsCatalog{
 			Codes:        codes,
@@ -32,7 +38,11 @@ func TestAnalyticsPageShowsRemainingRoute(t *testing.T) {
 	if response.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200", response.Code)
 	}
-	if !strings.Contains(response.Body.String(), "<li>json</li><li>rest</li>") {
+	body := response.Body.String()
+	if !strings.Contains(body, `<a href="/analytics" aria-current="page">`) {
+		t.Error("ожидалась активная вкладка аналитики в меню")
+	}
+	if !strings.Contains(body, "<li>json</li><li>rest</li>") {
 		t.Error("ожидался маршрут JSON → REST API")
 	}
 }

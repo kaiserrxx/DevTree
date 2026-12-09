@@ -1,0 +1,67 @@
+{
+  "order": 19,
+  "track": "Python Backend",
+  "intro": "Тест закрепляет контракт API: какие данные принимает обработчик и какой ответ он формирует.",
+  "goals": [
+    "Добавь сценарии для пустой строки и успешного создания задачи."
+  ],
+  "diagram": {
+    "caption": "Как проходит работа",
+    "steps": [
+      {
+        "title": "Вход",
+        "text": "Возьми учебный пример."
+      },
+      {
+        "title": "Обработка",
+        "text": "Тесты на Python"
+      },
+      {
+        "title": "Результат",
+        "text": "Проверь ожидаемое поведение."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": "Как это работает",
+      "paragraphs": [
+        "Установи pytest и httpx. Сохрани тест в test_api.py и запусти python -m pytest. Для теста с записью используй учебную базу или подмену хранилища."
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "Пример",
+      "language": "Python",
+      "code": [
+        "from fastapi.testclient import TestClient",
+        "from main import app",
+        "",
+        "def test_missing_title():",
+        "    client = TestClient(app)",
+        "    response = client.post(\"/tasks\", json={})",
+        "    assert response.status_code == 422"
+      ],
+      "explain": "Невалидный запрос даёт 422. Успешный сценарий проверяет статус и поля ответа."
+    }
+  ],
+  "practice": {
+    "task": "Добавь сценарии для пустой строки и успешного создания задачи.",
+    "steps": [],
+    "check": "Невалидный запрос даёт 422. Успешный сценарий проверяет статус и поля ответа.",
+    "hint": "Установи pytest и httpx. Сохрани тест в test_api.py и запусти python -m pytest. Для теста с записью используй учебную базу или подмену хранилища."
+  },
+  "review": [
+    {
+      "question": "Как понять, что задание выполнено?",
+      "answer": "Невалидный запрос даёт 422. Успешный сценарий проверяет статус и поля ответа."
+    }
+  ],
+  "reading": [
+    {
+      "label": "Документация",
+      "url": "https://fastapi.tiangolo.com/tutorial/testing/"
+    }
+  ]
+}

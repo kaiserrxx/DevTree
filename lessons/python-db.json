@@ -1,0 +1,72 @@
+{
+  "order": 18,
+  "track": "Python Backend",
+  "intro": "Psycopg выполняет SQL с параметрами и возвращает данные, которые можно превратить в ответ API.",
+  "goals": [
+    "Вызови create_task из обработчика FastAPI и верни ID в ответе."
+  ],
+  "diagram": {
+    "caption": "Как проходит работа",
+    "steps": [
+      {
+        "title": "Вход",
+        "text": "Возьми учебный пример."
+      },
+      {
+        "title": "Обработка",
+        "text": "Python и PostgreSQL"
+      },
+      {
+        "title": "Результат",
+        "text": "Проверь ожидаемое поведение."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": "Как это работает",
+      "paragraphs": [
+        "Установи psycopg[binary] и создай workshop.tasks из урока PostgreSQL. Передавай значения вторым аргументом execute. Контекст соединения фиксирует успешную операцию и откатывает её при исключении."
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "Пример",
+      "language": "Python",
+      "code": [
+        "import os",
+        "import psycopg",
+        "",
+        "def create_task(title):",
+        "    with psycopg.connect(os.environ[\"DATABASE_URL\"]) as conn:",
+        "        with conn.cursor() as cur:",
+        "            cur.execute(",
+        "                \"INSERT INTO workshop.tasks (title) VALUES (%s) RETURNING id\",",
+        "                (title,),",
+        "            )",
+        "            task_id, = cur.fetchone()",
+        "    return task_id"
+      ],
+      "explain": "После перезапуска API созданная задача видна в PostgreSQL. Ошибка записи не даёт ложный ответ 201."
+    }
+  ],
+  "practice": {
+    "task": "Вызови create_task из обработчика FastAPI и верни ID в ответе.",
+    "steps": [],
+    "check": "После перезапуска API созданная задача видна в PostgreSQL. Ошибка записи не даёт ложный ответ 201.",
+    "hint": "Установи psycopg[binary] и создай workshop.tasks из урока PostgreSQL. Передавай значения вторым аргументом execute. Контекст соединения фиксирует успешную операцию и откатывает её при исключении."
+  },
+  "review": [
+    {
+      "question": "Как понять, что задание выполнено?",
+      "answer": "После перезапуска API созданная задача видна в PostgreSQL. Ошибка записи не даёт ложный ответ 201."
+    }
+  ],
+  "reading": [
+    {
+      "label": "Документация",
+      "url": "https://www.psycopg.org/psycopg3/docs/basic/params.html"
+    }
+  ]
+}

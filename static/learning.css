@@ -1,0 +1,547 @@
+.study-page {
+    --ink: #292129;
+    --muted: #625762;
+    --accent: #842447;
+    --accent-soft: #f9ecf1;
+    --border: #e8dce2;
+    margin: 0;
+    background: #fcf8fa;
+    color: var(--ink);
+    font: 16px/1.6 Arial, sans-serif;
+}
+
+.study-page *,
+.study-page *::before,
+.study-page *::after {
+    box-sizing: border-box;
+}
+
+.study-page :focus-visible {
+    outline: 2px solid #a33259;
+    outline-offset: 3px;
+}
+
+.study-shell {
+    width: min(1120px, calc(100% - 32px));
+    margin: 0 auto;
+    padding-block: 24px 48px;
+}
+
+.study-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 16px;
+    margin: 28px 0;
+}
+
+.study-header h1 {
+    margin: 0;
+    font-size: clamp(29px, 5vw, 46px);
+    line-height: 1.1;
+    letter-spacing: -.025em;
+}
+
+.study-header p {
+    max-width: 62ch;
+    margin: 8px 0 0;
+    color: var(--muted);
+}
+
+.study-card {
+    padding: clamp(16px, 3vw, 28px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(48, 23, 33, .045);
+}
+
+.study-card h2,
+.study-card h3 {
+    margin: 0 0 8px;
+    line-height: 1.3;
+}
+
+.study-card p {
+    margin: 0 0 14px;
+}
+
+.study-card a,
+.lesson-sidebar a {
+    color: var(--accent);
+    text-underline-offset: 3px;
+}
+
+.tree-progress {
+    width: min(100%, 210px);
+    color: var(--accent);
+}
+
+.tree-progress progress {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    accent-color: #a33259;
+}
+
+.tree-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 325px);
+    gap: 22px;
+    align-items: start;
+}
+
+.skill-detail {
+    position: sticky;
+    top: 16px;
+    grid-column: 2;
+    grid-row: 1;
+    scroll-margin-top: 16px;
+}
+
+.skill-detail h3 {
+    margin-top: 18px;
+    font-size: 15px;
+}
+
+.prerequisite-links {
+    margin: 0;
+    padding-inline-start: 20px;
+}
+
+.tree-tracks {
+    grid-column: 1;
+    grid-row: 1;
+    display: grid;
+    gap: 14px;
+}
+
+.tree-track {
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-left: 4px solid #c97b9a;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.tree-track h2,
+.catalog-track h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+}
+
+.skill-grid,
+.lesson-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.skill-node {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    align-items: start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    line-height: 1.35;
+    text-decoration: none;
+}
+
+.skill-node:hover,
+.skill-node[aria-current="true"] {
+    border-color: #a33259;
+    background: var(--accent-soft);
+}
+
+.skill-required {
+    border-color: #c97b9a;
+}
+
+.skill-required-label {
+    color: var(--accent);
+    font-size: 12px;
+}
+
+.skill-state {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: #f2edf0;
+    color: #594956;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.skill-state.started {
+    background: #e8f1fb;
+    color: #24496b;
+}
+
+.skill-state.almost_done {
+    background: #f1eafa;
+    color: #593a7a;
+}
+
+.skill-state.studied {
+    background: #e4f4e9;
+    color: #21563b;
+}
+
+.skill-state.needs_practice {
+    background: #fbefd5;
+    color: #68460b;
+}
+
+.skill-state.not_understood {
+    background: #fce6e9;
+    color: #842d44;
+}
+
+.study-page .study-button {
+    display: inline-block;
+    padding: 9px 14px;
+    border: 1px solid #a33259;
+    border-radius: 7px;
+    background: #a33259;
+    color: #fff;
+    font: inherit;
+    line-height: 1.4;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.study-page .study-button:hover {
+    background: #842447;
+}
+
+.study-page .study-button-secondary {
+    background: #fff;
+    color: var(--accent);
+}
+
+.study-page .study-button-secondary:hover {
+    background: var(--accent-soft);
+}
+
+.skill-status-form {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.skill-status-form label {
+    font-weight: bold;
+}
+
+.skill-status-form select {
+    width: 100%;
+    padding: 7px;
+    border: 1px solid #bca9b4;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+}
+
+.catalog-track {
+    margin-bottom: 24px;
+}
+
+.lesson-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+}
+
+.lesson-grid .study-card {
+    padding: 18px;
+}
+
+.lesson-grid h3 {
+    font-size: 18px;
+}
+
+.lesson-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.lesson-sidebar {
+    position: sticky;
+    top: 16px;
+    font-size: 14px;
+}
+
+.lesson-sidebar h2 {
+    font-size: 15px;
+}
+
+.lesson-sidebar ul {
+    padding-inline-start: 18px;
+}
+
+.lesson-sidebar li {
+    margin-block: 4px;
+}
+
+.lesson-content {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+}
+
+.lesson-content .study-card {
+    scroll-margin-top: 16px;
+}
+
+.lesson-header {
+    margin: 0 0 4px;
+    padding: 22px 0;
+}
+
+.lesson-header .lesson-track {
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: bold;
+    margin: 0 0 8px;
+}
+
+.lesson-header p {
+    max-width: 72ch;
+}
+
+.lesson-content .study-card h3 {
+    margin-top: 18px;
+    font-size: 17px;
+}
+
+.lesson-content li {
+    margin-block: 4px;
+}
+
+.lesson-diagram {
+    margin: 22px 0 0;
+    padding: 15px;
+    border: 1px solid #ecd7e2;
+    border-radius: 9px;
+    background: #fff7fb;
+}
+
+.lesson-diagram figcaption {
+    margin-bottom: 12px;
+    font-weight: bold;
+}
+
+.diagram-flow {
+    display: flex;
+    gap: 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.diagram-flow li {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 9px;
+    border: 1px solid #debacb;
+    border-radius: 7px;
+    background: #fff;
+    overflow-wrap: anywhere;
+}
+
+.diagram-flow li:not(:last-child)::after {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 2px);
+    transform: translateY(-50%);
+    color: var(--accent);
+    content: "→";
+}
+
+.diagram-flow strong,
+.diagram-flow span {
+    display: block;
+}
+
+.diagram-flow strong {
+    color: var(--accent);
+    font-size: 14px;
+}
+
+.diagram-flow span {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.code-example {
+    overflow: hidden;
+    margin: 16px 0 10px;
+    border: 1px solid #ded0d8;
+    border-radius: 9px;
+}
+
+.code-example figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 8px 12px;
+    background: #f7ebf1;
+}
+
+.code-example figcaption span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.copy-code {
+    margin-left: auto;
+    padding: 4px 8px;
+    border: 1px solid #c596ac;
+    border-radius: 5px;
+    background: #fff;
+    color: var(--accent);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.code-example pre {
+    overflow: auto;
+    max-width: 100%;
+    margin: 0;
+    padding: 14px 16px;
+    background: #2b2029;
+    color: #fff1f7;
+    font: 14px/1.55 ui-monospace, Consolas, monospace;
+    tab-size: 4;
+}
+
+.code-example pre:focus-visible {
+    outline-offset: -3px;
+}
+
+.practice-check {
+    border-left: 3px solid #c97b9a;
+    padding: 6px 12px;
+    background: #fff7fb;
+}
+
+.lesson-content details {
+    margin-block: 8px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+}
+
+.lesson-content summary {
+    color: var(--accent);
+    cursor: pointer;
+}
+
+.lesson-content details p {
+    margin: 6px 0 0;
+}
+
+.lesson-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+@media (max-width: 760px) {
+    .tree-layout,
+    .lesson-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .skill-detail,
+    .lesson-sidebar {
+        position: static;
+    }
+
+    .skill-detail,
+    .tree-tracks {
+        grid-column: auto;
+        grid-row: auto;
+    }
+
+    .lesson-sidebar nav ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 24px;
+    }
+
+    .lesson-header {
+        padding-top: 6px;
+    }
+
+    .diagram-flow {
+        flex-direction: column;
+    }
+
+    .diagram-flow li:not(:last-child)::after {
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%) rotate(90deg);
+        line-height: 18px;
+    }
+}
+
+.skill-graph {
+    position: relative;
+    grid-column: 1;
+    grid-row: 1;
+    display: grid;
+    gap: 42px;
+    padding: 18px 10px;
+}
+
+.skill-graph canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.skill-graph-level {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.skill-graph-level li {
+    flex: 0 1 152px;
+}
+
+@media (max-width: 760px) {
+    .skill-graph {
+        grid-column: auto;
+        grid-row: auto;
+    }
+}

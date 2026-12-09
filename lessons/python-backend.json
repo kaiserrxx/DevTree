@@ -1,0 +1,63 @@
+{
+  "order": 20,
+  "track": "Python Backend",
+  "intro": "Собери FastAPI, хранилище и тесты в одном проекте, который можно запустить по README.",
+  "goals": [
+    "Подключи к PostgreSQL POST /tasks и GET /tasks. Добавь /healthz."
+  ],
+  "diagram": {
+    "caption": "Как проходит работа",
+    "steps": [
+      {
+        "title": "Вход",
+        "text": "Возьми учебный пример."
+      },
+      {
+        "title": "Обработка",
+        "text": "Запуск Python API"
+      },
+      {
+        "title": "Результат",
+        "text": "Проверь ожидаемое поведение."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": "Как это работает",
+      "paragraphs": [
+        "Добавь в requirements.txt реально используемые зависимости. Перед запуском подготовь PostgreSQL и передай DATABASE_URL через окружение. В коммит кладут список нужных переменных, а значение пароля хранят отдельно."
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "Пример",
+      "language": "Терминал",
+      "code": [
+        "python -m pip install -r requirements.txt",
+        "python -m pytest -q",
+        "python -m uvicorn main:app --host 127.0.0.1 --port 8081"
+      ],
+      "explain": "Создай задачу, перезапусти сервер и снова получи её через GET /tasks."
+    }
+  ],
+  "practice": {
+    "task": "Подключи к PostgreSQL POST /tasks и GET /tasks. Добавь /healthz.",
+    "steps": [],
+    "check": "Создай задачу, перезапусти сервер и снова получи её через GET /tasks.",
+    "hint": "Добавь в requirements.txt реально используемые зависимости. Перед запуском подготовь PostgreSQL и передай DATABASE_URL через окружение. В коммит кладут список нужных переменных, а значение пароля хранят отдельно."
+  },
+  "review": [
+    {
+      "question": "Как понять, что задание выполнено?",
+      "answer": "Создай задачу, перезапусти сервер и снова получи её через GET /tasks."
+    }
+  ],
+  "reading": [
+    {
+      "label": "Документация",
+      "url": "https://fastapi.tiangolo.com/deployment/"
+    }
+  ]
+}
