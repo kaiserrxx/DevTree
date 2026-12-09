@@ -8,8 +8,6 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-const demoProfileID = "demo"
-
 func progressHandler(db *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
@@ -49,7 +47,7 @@ func saveProgressAndRedirect(w http.ResponseWriter, r *http.Request, db *pgxpool
 		ON CONFLICT (profile_id, skill_id) DO UPDATE SET
 			status = EXCLUDED.status,
 			first_studied_at = COALESCE(skill_progress.first_studied_at, EXCLUDED.first_studied_at)
-	`, demoProfileID, skillCode, status)
+	`, profileID(r.Context()), skillCode, status)
 	if err != nil {
 		log.Println("Ошибка сохранения прогресса:", err)
 		http.Error(w, "Ошибка базы данных", http.StatusInternalServerError)

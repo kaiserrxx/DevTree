@@ -10,76 +10,87 @@
     <h1>DevTree</h1>
     <p>Дерево навыков Backend-разработчика</p>
     <p><a class="analytics-link" href="/analytics">Маршрут и прогресс</a></p>
+
     <p class="progress">
-    Изучено {{.Completed}} из 5 навыков ({{.Percent}}%)
-</p>
+        Изучено {{.Completed}} из 5 навыков ({{.Percent}}%)
+    </p>
+
+    <progress value="{{.Completed}}" max="5"></progress>
 
     <div class="skills">
         <svg viewBox="0 0 600 340" width="600" style="max-width: 100%; height: auto;">
-            <!-- Линии между навыками -->
-            <g stroke="#64748b" stroke-width="3">
+
+            <g stroke="#888888" stroke-width="3">
                 <line x1="300" y1="68" x2="150" y2="145"/>
                 <line x1="300" y1="68" x2="450" y2="145"/>
                 <line x1="150" y1="195" x2="150" y2="265"/>
                 <line x1="450" y1="195" x2="450" y2="265"/>
             </g>
 
-            <!-- Каждый навык — одна кликабельная ссылка -->
-
-<!-- Go -->
-<a href="/?skill=go" style="cursor: pointer;">
-    <rect x="220" y="18" width="160" height="50"
-          rx="12"
-          fill="{{if index .StudiedSkills "go"}}#16a34a{{else}}#2563eb{{end}}"/>
-
-    <text x="300" y="49" text-anchor="middle"
-          fill="white" font-size="18"
-          pointer-events="none">Go</text>
-</a>
-
-
-            <a href="/?skill=http" style="cursor: pointer;">
-                <rect x="70" y="145" width="160" height="50" rx="12" fill="{{if index .StudiedSkills "http"}}#16a34a{{else}}#2563eb{{end}}"/>
-                <text x="150" y="176" text-anchor="middle" fill="white" font-size="18" pointer-events="none">HTTP</text>
+            <a href="/?skill=go">
+                <rect x="220" y="18" width="160" height="50"
+                      class="skill-node {{index .SkillStatuses "go"}}"/>
+                <text x="300" y="43">Go</text>
             </a>
 
-            <a href="/?skill=sql" style="cursor: pointer;">
-                <rect x="370" y="145" width="160" height="50" rx="12" fill="{{if index .StudiedSkills "sql"}}#16a34a{{else}}#2563eb{{end}}"/>
-                <text x="450" y="176" text-anchor="middle" fill="white" font-size="18" pointer-events="none">SQL</text>
+            <a href="/?skill=http">
+                <rect x="70" y="145" width="160" height="50"
+                      class="skill-node {{index .SkillStatuses "http"}}"/>
+                <text x="150" y="170">HTTP</text>
             </a>
 
-            <a href="/?skill=rest" style="cursor: pointer;">
-                <rect x="70" y="265" width="160" height="50" rx="12" fill="{{if index .StudiedSkills "rest"}}#16a34a{{else}}#2563eb{{end}}"/>
-                <text x="150" y="296" text-anchor="middle" fill="white" font-size="18" pointer-events="none">REST API</text>
+            <a href="/?skill=sql">
+                <rect x="370" y="145" width="160" height="50"
+                      class="skill-node {{index .SkillStatuses "sql"}}"/>
+                <text x="450" y="170">SQL</text>
             </a>
 
-            <a href="/?skill=postgresql" style="cursor: pointer;">
-                <rect x="370" y="265" width="160" height="50" rx="12" fill="{{if index .StudiedSkills "postgresql"}}#16a34a{{else}}#2563eb{{end}}"/>
-                <text x="450" y="296" text-anchor="middle" fill="white" font-size="18" pointer-events="none">PostgreSQL</text>
+            <a href="/?skill=rest">
+                <rect x="70" y="265" width="160" height="50"
+                      class="skill-node {{index .SkillStatuses "rest"}}"/>
+                <text x="150" y="290">REST API</text>
             </a>
+
+            <a href="/?skill=postgresql">
+                <rect x="370" y="265" width="160" height="50"
+                      class="skill-node {{index .SkillStatuses "postgresql"}}"/>
+                <text x="450" y="290">PostgreSQL</text>
+            </a>
+
         </svg>
     </div>
 
+    <div class="legend">
+        <span class="not_started">Не начато</span>
+        <span class="not_understood">Не понял тему</span>
+        <span class="started">Начал изучать</span>
+        <span class="needs_practice">Плохо с практикой</span>
+        <span class="almost_done">Почти изучено</span>
+        <span class="studied">Изучено</span>
+    </div>
+
     <div class="description">
-    <h2>Описание навыка</h2>
-    <p>{{.Description}}</p>
+        <h2>Описание навыка</h2>
+        <p>{{.Description}}</p>
 
-{{if .Selected}}
-<form method="POST">
-    <button type="submit"
-            name="action"
-            value="{{if .Studied}}remove{{else}}add{{end}}">
+        {{if .Selected}}
+        <form method="POST" action="/progress">
+            <input type="hidden" name="skill_code" value="{{.SkillCode}}">
 
-        {{if .Studied}}
-            Снять отметку
-        {{else}}
-            Отметить изученным
+            <label for="status">Статус навыка</label>
+
+            <select id="status" name="status">
+                <option value="not_started"{{if eq .Status "not_started"}} selected{{end}}>Не начато</option>
+                <option value="not_understood"{{if eq .Status "not_understood"}} selected{{end}}>Не понял тему</option>
+                <option value="started"{{if eq .Status "started"}} selected{{end}}>Начал изучать</option>
+                <option value="needs_practice"{{if eq .Status "needs_practice"}} selected{{end}}>Плохо с практикой</option>
+                <option value="almost_done"{{if eq .Status "almost_done"}} selected{{end}}>Почти изучено</option>
+                <option value="studied"{{if eq .Status "studied"}} selected{{end}}>Изучено</option>
+            </select>
+
+            <button type="submit">Сохранить</button>
+        </form>
         {{end}}
-
-    </button>
-</form>
-{{end}}
-
-</div>
+    </div>
 </body>
 </html>
