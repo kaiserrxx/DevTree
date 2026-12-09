@@ -14,6 +14,7 @@ type indexData struct {
 	SkillCode     string
 	Status        string
 	StudiedSkills map[string]bool
+	SkillStatuses map[string]string
 	Completed     int
 	Percent       int
 	Selected      bool
@@ -27,6 +28,7 @@ func indexHandler(db *pgxpool.Pool, tmpl *template.Template) http.HandlerFunc {
 		}
 
 		skill := r.URL.Query().Get("skill")
+
 		// Старые кнопки «изучено» и «снять отметку» тоже продолжают работать.
 		if r.Method == http.MethodPost {
 			switch r.FormValue("action") {
@@ -51,6 +53,7 @@ func indexHandler(db *pgxpool.Pool, tmpl *template.Template) http.HandlerFunc {
 			Status:        "not_started",
 			Selected:      skill != "",
 			StudiedSkills: make(map[string]bool),
+			SkillStatuses: make(map[string]string),
 		}
 
 		rows, err := db.Query(r.Context(), `
@@ -73,7 +76,10 @@ func indexHandler(db *pgxpool.Pool, tmpl *template.Template) http.HandlerFunc {
 				http.Error(w, "Ошибка базы данных", http.StatusInternalServerError)
 				return
 			}
+
 			data.StudiedSkills[code] = status == "studied"
+			data.SkillStatuses[code] = status
+
 			if code == skill {
 				data.Status = status
 			}
