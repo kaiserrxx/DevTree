@@ -1,0 +1,10 @@
+{{define "site-nav"}}
+<nav class="site-nav" aria-label="Разделы DevTree">
+    <a href="/"{{if eq . "tree"}} aria-current="page"{{end}}>Дерево</a>
+    <a href="/profile"{{if eq . "profile"}} aria-current="page"{{end}}>Профиль</a>
+    <a href="/analytics"{{if eq . "analytics"}} aria-current="page"{{end}}>Аналитика</a>
+    <form method="post" action="/logout">
+        <button type="submit">Выйти</button>
+    </form>
+</nav>
+{{end}}

@@ -1,0 +1,203 @@
+.account-page {
+    box-sizing: border-box;
+    display: grid;
+    min-height: 100vh;
+    place-items: center;
+    margin: 0;
+    padding: 24px;
+    background: #fff;
+    color: #333;
+    font: 16px/1.5 Arial, sans-serif;
+}
+
+.account-card {
+    box-sizing: border-box;
+    width: min(100%, 410px);
+    padding: clamp(20px, 6vw, 36px);
+    border: 1px solid #e6d9de;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 6px 24px rgba(48, 23, 33, .06);
+}
+
+.account-brand {
+    margin: 0;
+    color: #a33259;
+    font-weight: bold;
+}
+
+.account-card h1 {
+    margin: 4px 0 24px;
+    font-size: 30px;
+    line-height: 1.2;
+}
+
+.account-form label {
+    display: block;
+    margin: 14px 0 5px;
+    font-weight: bold;
+}
+
+.account-form input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 11px;
+    border: 1px solid #a69da1;
+    border-radius: 6px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+}
+
+.account-hint,
+.account-switch {
+    color: #60575b;
+    font-size: 14px;
+}
+
+.account-hint {
+    margin: 5px 0 0;
+}
+
+.account-form button {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 20px;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: #a33259;
+    color: #fff;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.account-form button:hover {
+    background: #842447;
+}
+
+.account-switch {
+    margin: 18px 0 0;
+    text-align: center;
+}
+
+.account-switch a {
+    color: #a33259;
+    font-weight: bold;
+}
+
+.account-error {
+    padding: 9px 12px;
+    border-radius: 6px;
+    background: #fff0f3;
+    color: #842447;
+}
+
+.site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 0 auto 20px;
+}
+
+.site-nav form {
+    margin: 0;
+}
+
+.site-nav a,
+.site-nav button {
+    display: inline-block;
+    padding: 7px 12px;
+    border: 1px solid #a33259;
+    border-radius: 6px;
+    background: #fff;
+    color: #a33259;
+    text-decoration: none;
+    font: 14px/1.5 Arial, sans-serif;
+    cursor: pointer;
+}
+
+.site-nav a:hover,
+.site-nav button:hover {
+    background: #fff0f3;
+}
+
+.site-nav a[aria-current="page"] {
+    background: #a33259;
+    color: #fff;
+}
+
+.account-card :focus-visible,
+.site-nav :focus-visible {
+    outline: 2px solid #a33259;
+    outline-offset: 3px;
+}
+
+.profile-skill-link {
+    color: #a33259;
+}
+
+.password-field {
+    position: relative;
+}
+
+.password-field input {
+    padding-right: 50px;
+}
+
+.password-field .password-toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: #a33259;
+}
+
+.password-field .password-toggle:hover {
+    background: #fff0f3;
+}
+
+.password-eye {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-radius: 75% 15%;
+    transform: rotate(45deg);
+    vertical-align: middle;
+}
+
+.password-eye::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+}
+
+.password-toggle[aria-pressed="true"] .password-eye::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 7px;
+    width: 2px;
+    height: 24px;
+    background: currentColor;
+}
+
+.profile-progress {
+    width: 100%;
+    accent-color: #a33259;
+}
+
+.account-card {
+    overflow-wrap: anywhere;
+}

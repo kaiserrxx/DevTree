@@ -25,17 +25,25 @@ func main() {
 	}
 	log.Println("PostgreSQL подключён")
 
-	index := template.Must(template.ParseFiles("templates/index.html"))
-	analytics := template.Must(template.ParseFiles("templates/analytics.html"))
+	index := template.Must(template.ParseFiles("templates/index.html", "templates/site_nav.html"))
+	analytics := template.Must(template.ParseFiles("templates/analytics.html", "templates/site_nav.html"))
 
 	mux := http.NewServeMux()
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
-	mux.HandleFunc("/", indexHandler(db, index))
-	mux.HandleFunc("/progress", progressHandler(db))
-	mux.HandleFunc("GET /analytics", analyticsHandler(analytics, func(ctx context.Context) (analyticsCatalog, error) {
+	accounts := &accountHandlers{
+		db:   db,
+		page: template.Must(template.ParseFiles("templates/account.html")),
+	}
+	accounts.mount(mux)
+	profilePage := template.Must(template.ParseFiles("templates/account_profile.html", "templates/site_nav.html"))
+	mux.HandleFunc("GET /profile", accounts.requireLogin(accounts.profilePage(profilePage)))
+	mux.HandleFunc("/{$}", accounts.requireLogin(indexHandler(db, index)))
+	mux.HandleFunc("/progress", accounts.requireLogin(progressHandler(db)))
+	mux.HandleFunc("GET /analytics", accounts.requireLogin(analyticsHandler(analytics, func(ctx context.Context) (analyticsCatalog, error) {
 		return loadAnalyticsCatalog(ctx, db)
-	}))
+	})))
 
+	handler := http.NewCrossOriginProtection().Handler(mux)
 	log.Println("DevTree запущен: http://localhost:8080")
-	log.Fatal(http.ListenAndServe(":8080", browserProfile(mux)))
+	log.Fatal(http.ListenAndServe(":8080", handler))
 }

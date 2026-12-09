@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Профиль · DevTree</title>
+    <link rel="stylesheet" href="/static/account.css">
+</head>
+<body class="account-page">
+    <main class="account-card">
+        {{template "site-nav" "profile"}}
+        <p class="account-brand">DevTree</p>
+        <h1>Профиль</h1>
+        <p><strong>{{.Name}}</strong><br>{{.Email}}</p>
+
+        <h2>Прогресс</h2>
+        <label for="profile-progress">Изучено {{.Summary.StudiedCount}} из {{.Summary.TotalCount}} ({{.Percent}}%)</label>
+        <progress class="profile-progress" id="profile-progress" max="100" value="{{.Percent}}"></progress>
+        <ul>
+            <li>Впервые изучено сегодня — {{.Summary.FirstToday}}</li>
+            <li>За последние 7 дней — {{.Summary.FirstLast7}}</li>
+            <li>Прогноз на следующие 7 дней — {{.Summary.ForecastNext7}}</li>
+        </ul>
+        <h2>Что повторить</h2>
+        {{if .Problems}}
+        <ul>{{range .Problems}}<li><a class="profile-skill-link" href="/?skill={{.Code}}">{{.Name}}</a> — {{.Label}}</li>{{end}}</ul>
+        {{else}}
+        <p>Открой навык в дереве и сохрани статус «Не понял тему» или «Плохо с практикой».</p>
+        {{end}}
+    </main>
+</body>
+</html>

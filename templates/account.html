@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{if .Registration}}Регистрация{{else}}Вход{{end}} · DevTree</title>
+    <link rel="stylesheet" href="/static/account.css">
+    <script src="/static/account.js" defer></script>
+</head>
+<body class="account-page">
+    <main class="account-card" aria-labelledby="account-title">
+        <p class="account-brand">DevTree</p>
+        <h1 id="account-title">{{if .Registration}}Регистрация{{else}}Вход{{end}}</h1>
+
+        {{if .Error}}<p class="account-error" role="alert">{{.Error}}</p>{{end}}
+
+        <form class="account-form" method="post" action="{{if .Registration}}/register{{else}}/login{{end}}">
+            {{if .Registration}}
+            <label for="account-name">Имя</label>
+            <input id="account-name" name="name" autocomplete="name" maxlength="80" value="{{.Name}}" required>
+            {{end}}
+
+            <label for="account-email">Почта</label>
+            <input id="account-email" name="email" type="email" autocomplete="username" maxlength="254" value="{{.Email}}" required>
+
+            <label for="account-password">Пароль</label>
+            <div class="password-field">
+                <input id="account-password" name="password" type="password" maxlength="128"
+                    {{if .Registration}}autocomplete="new-password" minlength="6" aria-describedby="password-hint"
+                    {{else}}autocomplete="current-password"{{end}} required>
+                <button class="password-toggle" id="password-toggle" type="button"
+                    aria-label="Показать пароль" aria-pressed="false" aria-controls="account-password" hidden>
+                    <span class="password-eye" aria-hidden="true"></span>
+                </button>
+            </div>
+            {{if .Registration}}
+            <p class="account-hint" id="password-hint">От 6 символов, включая спецсимвол, например ! или @</p>
+            {{end}}
+
+            <button type="submit">{{if .Registration}}Создать аккаунт{{else}}Войти{{end}}</button>
+        </form>
+
+        <p class="account-switch">
+            {{if .Registration}}
+            Уже есть аккаунт? <a href="/login">Войти</a>
+            {{else}}
+            Ещё нет аккаунта? <a href="/register">Зарегистрироваться</a>
+            {{end}}
+        </p>
+    </main>
+</body>
+</html>

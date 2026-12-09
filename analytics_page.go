@@ -21,6 +21,7 @@ type analyticsCatalog struct {
 }
 
 type analyticsProblem struct {
+	Code  string
 	Name  string
 	Label string
 }
