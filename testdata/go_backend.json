@@ -1,0 +1,28 @@
+{
+  "goal": "Go Backend",
+  "target_skill_code": "rest",
+  "skills": [
+    { "code": "go", "name": "Основы Go" },
+    { "code": "http", "name": "HTTP" },
+    { "code": "json", "name": "JSON" },
+    { "code": "rest", "name": "REST API на Go" },
+    { "code": "sql", "name": "SQL" }
+  ],
+  "dependencies": [
+    { "skill_code": "rest", "prerequisite_code": "go" },
+    { "skill_code": "rest", "prerequisite_code": "http" },
+    { "skill_code": "rest", "prerequisite_code": "json" }
+  ],
+  "progress": [
+    { "skill_code": "go", "status": "studied", "first_studied_at": "2026-12-01T10:00:00+03:00" },
+    { "skill_code": "http", "status": "studied", "first_studied_at": "2026-12-03T11:00:00+03:00" },
+    { "skill_code": "json", "status": "needs_practice", "first_studied_at": "2026-12-02T18:00:00+03:00" },
+    { "skill_code": "rest", "status": "not_understood", "first_studied_at": null },
+    { "skill_code": "sql", "status": "not_started", "first_studied_at": null }
+  ],
+  "expected": {
+    "route": ["json", "rest"],
+    "studied_count": 2,
+    "total_count": 5
+  }
+}

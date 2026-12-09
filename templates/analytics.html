@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Маршрут и прогресс — DevTree</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav><a class="analytics-link" href="/">Вернуться к дереву навыков</a></nav>
+    <main>
+        <h1>Маршрут и прогресс</h1>
+
+        <section class="description">
+            <h2>Маршрут к навыку</h2>
+            {{if .Skills}}
+            <form method="GET" action="/analytics">
+                <label for="skill">Цель</label>
+                <select id="skill" name="skill">
+                    {{range .Skills}}
+                    <option value="{{.Code}}"{{if eq .Code $.Target}} selected{{end}}>{{.Name}}</option>
+                    {{end}}
+                </select>
+                <button type="submit">Показать маршрут</button>
+            </form>
+            {{if .RouteError}}
+            <p>Не удалось построить маршрут. Проверьте связи между навыками.</p>
+            {{else if .Route}}
+            <ol class="analytics-list">
+                {{range .Route}}<li>{{.Name}}</li>{{end}}
+            </ol>
+            {{else}}
+            <p>Все навыки для этой цели уже изучены.</p>
+            {{end}}
+            {{else}}
+            <p>В дереве пока нет навыков.</p>
+            {{end}}
+        </section>
+
+        <section class="description">
+            <h2>Статистика</h2>
+            <p>Изучено сейчас — {{.Summary.StudiedCount}} из {{.Summary.TotalCount}}</p>
+            <p>Впервые изучено сегодня — {{.Summary.FirstToday}}</p>
+            <p>Впервые изучено за последние 7 дней — {{.Summary.FirstLast7}}</p>
+            <p>Прогноз на следующие 7 дней — {{.Summary.ForecastNext7}}</p>
+        </section>
+
+        <section class="description">
+            <h2>Проблемные навыки</h2>
+            {{if .Problems}}
+            <ul class="analytics-list">
+                {{range .Problems}}<li>{{.Name}} — {{.Label}}</li>{{end}}
+            </ul>
+            {{else}}
+            <p>Пока нет навыков с отметками о трудностях.</p>
+            {{end}}
+        </section>
+    </main>
+</body>
+</html>
