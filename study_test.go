@@ -48,7 +48,7 @@ func TestStudyPages(t *testing.T) {
 	}{
 		{"/", http.StatusOK, "Изучено <strong>1 из 2"},
 		{"/?skill=go", http.StatusOK, `href="/learn/go">Начать изучение`},
-		{"/?skill=go", http.StatusOK, "Перед выбранным навыком"},
+		{"/?skill=go", http.StatusOK, "Сначала изучи этот навык, чтобы усвоить необходимое"},
 		{"/?skill=missing", http.StatusNotFound, ""},
 		{"/learn", http.StatusOK, `href="/learn/terminal"`},
 		{"/learn/go", http.StatusOK, "func OpenTasks"},
