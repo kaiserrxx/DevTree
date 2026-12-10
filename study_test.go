@@ -68,3 +68,26 @@ func TestStudyPages(t *testing.T) {
 		})
 	}
 }
+
+func TestSkillMapShowsEachSkillOnce(t *testing.T) {
+	terminal := &studyNode{analyticsSkill: analyticsSkill{Code: "terminal"}}
+	goBasics := &studyNode{
+		analyticsSkill: analyticsSkill{Code: "go"},
+		Prerequisites:  []analyticsSkill{terminal.analyticsSkill},
+	}
+	project := &studyNode{analyticsSkill: analyticsSkill{Code: "custom-project"}}
+
+	rows := buildSkillMap([]studyGroup{{Nodes: []*studyNode{project, goBasics, terminal}}}, "Go Backend", 4)
+	if len(rows) != 5 || rows[0].Title != "Старт" || !rows[0].First {
+		t.Fatalf("ожидалась карта с начальной точкой и пятью рядами, получено %d", len(rows))
+	}
+	if rows[1].Columns != 2 || rows[1].Skills[0] != terminal || rows[1].Skills[1] != goBasics {
+		t.Fatal("терминал и Go должны отображаться в первом ряду")
+	}
+	if rows[2].Title != "Другие навыки" || len(rows[3].Skills) != 1 || rows[3].Skills[0] != project {
+		t.Fatal("дополнительный навык должен появиться на карте ровно один раз")
+	}
+	if rows[4].Title != "Go Backend" || !rows[4].Last {
+		t.Fatal("выбранное направление должно быть конечной точкой")
+	}
+}

@@ -6,21 +6,34 @@
     <title>Дерево навыков · DevTree</title>
     <link rel="stylesheet" href="/static/account.css">
     <link rel="stylesheet" href="/static/learning.css">
-    <script defer src="/static/skill_tree.js"></script>
 </head>
-<body class="study-page">
+<body class="study-page tree-page">
     <main class="study-shell">
         {{template "site-nav" "tree"}}
 
         <header class="study-header">
-            <div>
+            <div class="tree-heading">
                 <h1>Дерево навыков</h1>
                 {{if .Track.Goal}}
-                <p>{{.Track.Name}} · <a href="/analytics?skill={{.Track.Goal}}">Весь маршрут до цели</a></p>
-                {{if .Remaining}}{{with index .Remaining 0}}<p>Следующий шаг — <a href="/?skill={{.Code}}#skill-detail">{{.Name}}</a></p>{{end}}
-                {{else}}<p>Цель достигнута. Все навыки маршрута изучены.</p>{{end}}
-                <p>{{if .ShowAll}}<a href="/">Показать мой маршрут</a>{{else}}<a href="/?all=1">Показать все навыки</a>{{end}}</p>
-                {{else}}<p>Выбери навык или <a href="/learning-track">укажи цель обучения</a>.</p>{{end}}
+                <p>{{.Track.Name}}</p>
+                {{if not .Remaining}}<p>Цель достигнута. Все навыки маршрута изучены.</p>{{end}}
+                <nav class="tree-actions" aria-label="Действия с маршрутом">
+                    {{if .Remaining}}{{with index .Remaining 0}}
+                    <a class="study-button" href="/?skill={{.Code}}{{if $.ShowAll}}&amp;all=1{{end}}#skill-detail">Следующий шаг · {{.Name}}</a>
+                    {{end}}{{end}}
+                    <a class="study-button study-button-secondary" href="/analytics?skill={{.Track.Goal}}">Маршрут до цели</a>
+                    {{if .ShowAll}}
+                    <a class="study-button study-button-secondary" href="/">Показать мой маршрут</a>
+                    {{else}}
+                    <a class="study-button study-button-secondary" href="/?all=1">Все навыки</a>
+                    {{end}}
+                </nav>
+                {{else}}
+                <p>Самостоятельное обучение</p>
+                <div class="tree-actions">
+                    <a class="study-button" href="/learning-track">Выбрать направление</a>
+                </div>
+                {{end}}
             </div>
             <div class="tree-progress">
                 <label for="tree-progress">Изучено <strong>{{.Completed}} из {{.Total}}</strong></label>
@@ -28,9 +41,9 @@
             </div>
         </header>
 
-        <div class="tree-layout">
+        <div class="tree-layout{{if not .Skill}} tree-layout-wide{{end}}">
+            {{with .Skill}}
             <aside class="skill-detail study-card" id="skill-detail" aria-labelledby="skill-detail-title">
-                {{with .Skill}}
                 <h2 id="skill-detail-title">{{.Name}}</h2>
                 <p>{{.Description}}</p>
 
@@ -39,10 +52,10 @@
                 {{end}}
 
                 {{if .Prerequisites}}
-                <h3>Перед этим</h3>
+                <h3>Предпосылки</h3>
                 <ul class="prerequisite-links">
                     {{range .Prerequisites}}
-                    <li><a href="/?skill={{.Code}}#skill-detail">{{.Name}}</a></li>
+                    <li><a class="study-button study-button-secondary" href="/?skill={{.Code}}{{if $.ShowAll}}&amp;all=1{{end}}#skill-detail">{{.Name}}</a></li>
                     {{end}}
                 </ul>
                 {{end}}
@@ -60,29 +73,53 @@
                     </select>
                     <button class="study-button study-button-secondary" type="submit">Сохранить</button>
                 </form>
-                {{else}}
-                <h2 id="skill-detail-title">Выбери навык</h2>
-                <p>Нажми на карточку, чтобы увидеть описание, нужные темы и ссылку на урок.</p>
-                {{end}}
             </aside>
+            {{end}}
 
-            <div class="skill-graph" id="skill-graph">
-                <canvas aria-hidden="true"></canvas>
-                {{range .Levels}}
-                <ul class="skill-graph-level">
-                    {{range .}}
-                    <li>
-                        <a class="skill-node{{if .Required}} skill-required{{end}}" data-code="{{.Code}}" data-prerequisites="{{range .Prerequisites}}{{.Code}} {{end}}" href="/?skill={{.Code}}{{if $.ShowAll}}&amp;all=1{{end}}#skill-detail"{{if .Selected}} aria-current="true"{{end}}>
-                            <strong>{{.Name}}</strong>
-                            {{if .Required}}<span class="skill-required-label">Перед выбранным навыком</span>{{end}}
-                            <span class="skill-state {{.Status}}">{{.StatusLabel}}</span>
-                        </a>
-                    </li>
-                    {{end}}
-                </ul>
-                {{end}}
-            </div>
+            <section class="skill-map" aria-label="Карта навыков">
+                {{if .Map.Rows}}
+                <p class="skill-map-note">Стрелки показывают этапы маршрута. Предпосылки указаны в карточках навыков.</p>
+                <div class="skill-map-wide">{{template "skill-map-rows" .Map}}</div>
+                <div class="skill-map-compact">{{template "skill-map-rows" .CompactMap}}</div>
+                {{else}}<p>Навыков пока нет.</p>{{end}}
+            </section>
         </div>
     </main>
 </body>
 </html>
+
+{{define "skill-map-rows"}}
+<ol class="skill-map-rows">
+    {{range .Rows}}
+    <li style="--columns: {{.Columns}}">
+        {{if not .First}}
+        <div class="skill-map-lines skill-map-lines-in" aria-hidden="true">
+            {{range .Skills}}<span></span>{{else}}<span></span>{{end}}
+        </div>
+        {{end}}
+
+        {{if .Title}}
+        <h2 class="skill-map-point">{{.Title}}</h2>
+        {{else}}
+        <ul class="skill-map-cards">
+            {{range .Skills}}
+            <li>
+                <a class="skill-node{{if .Required}} skill-required{{end}}" href="/?skill={{.Code}}{{if $.ShowAll}}&amp;all=1{{end}}#skill-detail"{{if .Selected}} aria-current="true"{{end}}>
+                    <strong>{{.Name}}</strong>
+                    <span class="skill-node-status">{{.StatusLabel}}</span>
+                    {{if .Required}}<span class="skill-node-status">Перед выбранным навыком</span>{{end}}
+                </a>
+            </li>
+            {{end}}
+        </ul>
+        {{end}}
+
+        {{if not .Last}}
+        <div class="skill-map-lines skill-map-lines-out" aria-hidden="true">
+            {{range .Skills}}<span></span>{{else}}<span></span>{{end}}
+        </div>
+        {{end}}
+    </li>
+    {{end}}
+</ol>
+{{end}}
