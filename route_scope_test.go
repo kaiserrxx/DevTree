@@ -66,4 +66,24 @@ func TestRouteScopeChangesWithTrackButKeepsProgress(t *testing.T) {
 	if !slices.Equal(selfCodes, catalog.Codes) {
 		t.Fatalf("independent learning must include all skills: %v", selfCodes)
 	}
+
+	catalog.Track = "go-backend"
+	for _, code := range goCodes {
+		catalog.Progress[code] = skillProgress{Status: "studied"}
+	}
+	statuses := make(map[string]string, len(goCodes))
+	for _, code := range goCodes {
+		statuses[code] = catalog.Progress[code].Status
+	}
+	remaining, err := buildRoadmap("deploy", catalog.Codes, catalog.Dependencies, statuses)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(remaining) != 0 {
+		t.Fatalf("the completed track still has steps: %v", remaining)
+	}
+	complete := summarizeProgress(goCodes, catalog.Progress, time.Now())
+	if complete.StudiedCount != complete.TotalCount {
+		t.Fatalf("completed track progress = %d/%d", complete.StudiedCount, complete.TotalCount)
+	}
 }

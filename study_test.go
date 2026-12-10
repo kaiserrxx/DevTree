@@ -91,3 +91,70 @@ func TestSkillMapShowsEachSkillOnce(t *testing.T) {
 		t.Fatal("выбранное направление должно быть конечной точкой")
 	}
 }
+
+func TestStudyTreeRecalculatesProgressForTrack(t *testing.T) {
+	lessons, err := loadLessons()
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalog := analyticsCatalog{
+		Codes: []string{"terminal", "git", "go", "python", "deploy", "python-backend"},
+		Skills: map[string]analyticsSkill{
+			"terminal":       {Code: "terminal", Name: "Терминал и Linux"},
+			"git":            {Code: "git", Name: "Git и GitHub"},
+			"go":             {Code: "go", Name: "Go"},
+			"python":         {Code: "python", Name: "Основы Python"},
+			"deploy":         {Code: "deploy", Name: "Деплой"},
+			"python-backend": {Code: "python-backend", Name: "Python Backend"},
+		},
+		Dependencies: []skillDependency{
+			{SkillCode: "git", PrerequisiteCode: "terminal"},
+			{SkillCode: "go", PrerequisiteCode: "terminal"},
+			{SkillCode: "python", PrerequisiteCode: "terminal"},
+			{SkillCode: "deploy", PrerequisiteCode: "go"},
+			{SkillCode: "deploy", PrerequisiteCode: "git"},
+			{SkillCode: "python-backend", PrerequisiteCode: "python"},
+			{SkillCode: "python-backend", PrerequisiteCode: "git"},
+		},
+		Progress: map[string]skillProgress{
+			"terminal": {Status: "studied"},
+			"go":       {Status: "studied"},
+		},
+	}
+	pages := studyPages{
+		loadCatalog: func(context.Context) (analyticsCatalog, error) { return catalog, nil },
+		lessons:     lessons,
+		treePage:    template.Must(template.ParseFiles("templates/skill_tree.html", "templates/site_nav.html")),
+	}
+
+	tests := []struct {
+		track        string
+		progress     string
+		visibleSkill string
+		hiddenSkill  string
+	}{
+		{"go-backend", "Изучено <strong>2 из 4", "Деплой", "Основы Python"},
+		{"python-backend", "Изучено <strong>1 из 4", "Основы Python", "Деплой"},
+		{"self", "Изучено <strong>2 из 6", "Основы Python", ""},
+	}
+	for _, test := range tests {
+		t.Run(test.track, func(t *testing.T) {
+			catalog.Track = test.track
+			response := httptest.NewRecorder()
+			pages.tree(response, httptest.NewRequest(http.MethodGet, "/", nil))
+			if response.Code != http.StatusOK {
+				t.Fatalf("статус = %d, ответ: %s", response.Code, response.Body.String())
+			}
+			body := response.Body.String()
+			if !strings.Contains(body, test.progress) || !strings.Contains(body, test.visibleSkill) {
+				t.Fatalf("неверный прогресс или список навыков для %s", test.track)
+			}
+			if test.hiddenSkill != "" && strings.Contains(body, test.hiddenSkill) {
+				t.Fatalf("лишний навык %s для %s", test.hiddenSkill, test.track)
+			}
+		})
+	}
+	if catalog.Progress["go"].Status != "studied" {
+		t.Fatal("смена направления изменила сохранённый прогресс")
+	}
+}

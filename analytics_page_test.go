@@ -75,3 +75,39 @@ func TestAnalyticsPageIndependentLearningHasNoAutomaticGoal(t *testing.T) {
 		t.Error("independent learning should not show a route until a skill is chosen")
 	}
 }
+
+func TestAnalyticsPageCountsOnlyChosenTrack(t *testing.T) {
+	catalog := analyticsCatalog{
+		Track: "go-backend",
+		Codes: []string{"terminal", "go", "deploy", "python"},
+		Skills: map[string]analyticsSkill{
+			"terminal": {Code: "terminal", Name: "Терминал"},
+			"go":       {Code: "go", Name: "Go"},
+			"deploy":   {Code: "deploy", Name: "Деплой"},
+			"python":   {Code: "python", Name: "Python"},
+		},
+		Dependencies: []skillDependency{
+			{SkillCode: "go", PrerequisiteCode: "terminal"},
+			{SkillCode: "deploy", PrerequisiteCode: "go"},
+		},
+		Progress: map[string]skillProgress{
+			"terminal": {Status: "studied"},
+			"python":   {Status: "studied"},
+		},
+	}
+	tmpl := template.Must(template.ParseFiles("templates/analytics.html", "templates/site_nav.html"))
+	handler := analyticsHandler(tmpl, func(context.Context) (analyticsCatalog, error) { return catalog, nil })
+
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/analytics", nil))
+	if response.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", response.Code)
+	}
+	body := response.Body.String()
+	if !strings.Contains(body, "Изучено сейчас — 1 из 3") {
+		t.Fatal("an unrelated Python skill changed the Go track progress")
+	}
+	if !strings.Contains(body, "<li>Go</li><li>Деплой</li>") {
+		t.Fatal("the route should contain only unstudied Go track skills")
+	}
+}
