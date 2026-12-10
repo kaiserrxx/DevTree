@@ -41,22 +41,22 @@ func analyticsHandler(tmpl *template.Template, load func(context.Context) (analy
 		if target == "" {
 			target = findCareerTrack(catalog.Track).Goal
 		}
-		if target == "" {
-			if _, ok := catalog.Skills["rest"]; ok {
-				target = "rest"
-			} else if len(catalog.Codes) > 0 {
-				target = catalog.Codes[0]
-			}
+		routeCodes, err := routeSkillCodes(catalog)
+		if err != nil {
+			log.Println("Ошибка построения маршрута для статистики:", err)
+			http.Error(w, "Не удалось получить статистику маршрута.", http.StatusInternalServerError)
+			return
 		}
 
 		data := struct {
 			Skills     []analyticsSkill
 			Target     string
+			TrackGoal  string
 			Route      []analyticsSkill
 			RouteError bool
 			Summary    progressSummary
 			Problems   []analyticsProblem
-		}{Target: target, Summary: summarizeProgress(catalog.Codes, catalog.Progress, time.Now())}
+		}{Target: target, TrackGoal: findCareerTrack(catalog.Track).Goal, Summary: summarizeProgress(routeCodes, catalog.Progress, time.Now())}
 		statuses := make(map[string]string, len(catalog.Codes))
 		for _, code := range catalog.Codes {
 			data.Skills = append(data.Skills, catalog.Skills[code])

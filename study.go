@@ -204,7 +204,7 @@ func (p studyPages) tree(w http.ResponseWriter, r *http.Request) {
 	showAll := r.URL.Query().Get("all") == "1"
 	var remaining []analyticsSkill
 	if track.Goal != "" {
-		codes, err := buildRoadmap(track.Goal, catalog.Codes, catalog.Dependencies, nil)
+		codes, err := routeSkillCodes(catalog)
 		if err != nil {
 			log.Println("Ошибка построения маршрута:", err)
 			http.Error(w, "Не удалось построить маршрут.", http.StatusInternalServerError)

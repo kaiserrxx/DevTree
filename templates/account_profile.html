@@ -16,7 +16,7 @@
             <a class="profile-skill-link" href="/learning-track">Изменить направление</a>
         </p>
 
-        <h2>Прогресс</h2>
+        <h2>{{if .Track.Goal}}Прогресс направления{{else}}Прогресс всех навыков{{end}}</h2>
         <label for="profile-progress">Изучено {{.Summary.StudiedCount}} из {{.Summary.TotalCount}} ({{.Percent}}%)</label>
         <progress class="profile-progress" id="profile-progress" max="100" value="{{.Percent}}"></progress>
         <ul>
