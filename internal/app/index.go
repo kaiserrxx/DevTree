@@ -1,4 +1,4 @@
-package main
+package app
 
 import (
 	"html/template"
@@ -61,7 +61,7 @@ func indexHandler(db *pgxpool.Pool, tmpl *template.Template) http.HandlerFunc {
 			FROM public.skills s
 			LEFT JOIN public.skill_progress p
 				ON p.skill_id = s.id AND p.profile_id = $1
-		`, profileID(r.Context()))
+		`, ProfileID(r.Context()))
 		if err != nil {
 			log.Println("Ошибка получения прогресса:", err)
 			http.Error(w, "Ошибка базы данных", http.StatusInternalServerError)

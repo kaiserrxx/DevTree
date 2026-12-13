@@ -1,6 +1,8 @@
-package main
+package tests
 
 import (
+	"devtree/internal/app"
+
 	"encoding/json"
 	"os"
 	"slices"
@@ -12,10 +14,10 @@ type goBackendExample struct {
 	Skills []struct {
 		Code string `json:"code"`
 	} `json:"skills"`
-	Dependencies []skillDependency `json:"dependencies"`
+	Dependencies []app.SkillDependency `json:"dependencies"`
 	Progress     []struct {
 		SkillCode string `json:"skill_code"`
-		skillProgress
+		app.SkillProgress
 	} `json:"progress"`
 	Expected struct {
 		Route        []string `json:"route"`
@@ -24,9 +26,9 @@ type goBackendExample struct {
 	} `json:"expected"`
 }
 
-func loadGoBackendExample(t *testing.T) (goBackendExample, []string, map[string]skillProgress) {
+func loadGoBackendExample(t *testing.T) (goBackendExample, []string, map[string]app.SkillProgress) {
 	t.Helper()
-	data, err := os.ReadFile("testdata/go_backend.json")
+	data, err := os.ReadFile("tests/testdata/go_backend.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,9 +41,9 @@ func loadGoBackendExample(t *testing.T) (goBackendExample, []string, map[string]
 	for _, skill := range example.Skills {
 		skillCodes = append(skillCodes, skill.Code)
 	}
-	progressBySkill := make(map[string]skillProgress, len(example.Progress))
+	progressBySkill := make(map[string]app.SkillProgress, len(example.Progress))
 	for _, progress := range example.Progress {
-		progressBySkill[progress.SkillCode] = progress.skillProgress
+		progressBySkill[progress.SkillCode] = progress.SkillProgress
 	}
 	return example, skillCodes, progressBySkill
 }
@@ -53,7 +55,7 @@ func TestBuildRoadmapGoBackend(t *testing.T) {
 		statuses[code] = progress.Status
 	}
 
-	route, err := buildRoadmap(example.Target, skillCodes, example.Dependencies, statuses)
+	route, err := app.BuildRoadmap(example.Target, skillCodes, example.Dependencies, statuses)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,13 +66,13 @@ func TestBuildRoadmapGoBackend(t *testing.T) {
 
 func TestBuildRoadmapSharedPrerequisite(t *testing.T) {
 	skills := []string{"go", "http", "json", "rest"}
-	dependencies := []skillDependency{
+	dependencies := []app.SkillDependency{
 		{SkillCode: "rest", PrerequisiteCode: "http"},
 		{SkillCode: "rest", PrerequisiteCode: "json"},
 		{SkillCode: "http", PrerequisiteCode: "go"},
 		{SkillCode: "json", PrerequisiteCode: "go"},
 	}
-	route, err := buildRoadmap("rest", skills, dependencies, map[string]string{"http": "studied"})
+	route, err := app.BuildRoadmap("rest", skills, dependencies, map[string]string{"http": "studied"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,17 +86,17 @@ func TestBuildRoadmapRejectsInvalidDependencies(t *testing.T) {
 	skills := []string{"go", "http"}
 	tests := []struct {
 		name         string
-		dependencies []skillDependency
+		dependencies []app.SkillDependency
 	}{
 		{
 			name: "unknown prerequisite",
-			dependencies: []skillDependency{
+			dependencies: []app.SkillDependency{
 				{SkillCode: "http", PrerequisiteCode: "missing"},
 			},
 		},
 		{
 			name: "cycle",
-			dependencies: []skillDependency{
+			dependencies: []app.SkillDependency{
 				{SkillCode: "http", PrerequisiteCode: "go"},
 				{SkillCode: "go", PrerequisiteCode: "http"},
 			},
@@ -102,8 +104,8 @@ func TestBuildRoadmapRejectsInvalidDependencies(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			if route, err := buildRoadmap("http", skills, test.dependencies, nil); err == nil {
-				t.Errorf("buildRoadmap() = %v, want an error", route)
+			if route, err := app.BuildRoadmap("http", skills, test.dependencies, nil); err == nil {
+				t.Errorf("app.BuildRoadmap() = %v, want an error", route)
 			}
 		})
 	}

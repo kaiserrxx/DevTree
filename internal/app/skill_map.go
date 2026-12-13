@@ -1,4 +1,4 @@
-package main
+package app
 
 type skillMapView struct {
 	Rows    []skillMapRow
@@ -7,7 +7,7 @@ type skillMapView struct {
 
 type skillMapRow struct {
 	Title   string
-	Skills  []*studyNode
+	Skills  []*StudyNode
 	Columns int
 	First   bool
 	Last    bool
@@ -26,9 +26,9 @@ var skillMapSections = []struct {
 	{"Интеграция", []string{"go-fullstack", "python-fullstack"}},
 }
 
-func buildSkillMap(groups []studyGroup, goalName string, maxColumns int) []skillMapRow {
-	available := make(map[string]*studyNode)
-	var nodes []*studyNode
+func BuildSkillMap(groups []StudyGroup, goalName string, maxColumns int) []skillMapRow {
+	available := make(map[string]*StudyNode)
+	var nodes []*StudyNode
 	for _, group := range groups {
 		for _, node := range group.Nodes {
 			available[node.Code] = node
@@ -41,7 +41,7 @@ func buildSkillMap(groups []studyGroup, goalName string, maxColumns int) []skill
 
 	rows := []skillMapRow{{Title: "Старт", Columns: 1, First: true}}
 	for _, section := range skillMapSections {
-		var skills []*studyNode
+		var skills []*StudyNode
 		for _, code := range section.codes {
 			if node := available[code]; node != nil {
 				skills = append(skills, node)
@@ -51,7 +51,7 @@ func buildSkillMap(groups []studyGroup, goalName string, maxColumns int) []skill
 		rows = appendSkillMapSection(rows, section.title, skills, maxColumns)
 	}
 
-	var other []*studyNode
+	var other []*StudyNode
 	for _, node := range nodes {
 		if available[node.Code] != nil {
 			other = append(other, node)
@@ -66,7 +66,7 @@ func buildSkillMap(groups []studyGroup, goalName string, maxColumns int) []skill
 	return rows
 }
 
-func appendSkillMapSection(rows []skillMapRow, title string, skills []*studyNode, maxColumns int) []skillMapRow {
+func appendSkillMapSection(rows []skillMapRow, title string, skills []*StudyNode, maxColumns int) []skillMapRow {
 	if len(skills) == 0 {
 		return rows
 	}

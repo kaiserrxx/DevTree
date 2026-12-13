@@ -1,4 +1,4 @@
-package main
+package app
 
 import (
 	"html/template"
@@ -17,7 +17,7 @@ func (a *accountHandlers) profilePage(page *template.Template) http.HandlerFunc 
 			Name     string
 			Email    string
 			Percent  int
-			Summary  progressSummary
+			Summary  ProgressSummary
 			Problems []analyticsProblem
 		}
 		err := a.db.QueryRow(ctx, "SELECT name, email FROM public.users WHERE id = $1", userID).
@@ -33,16 +33,16 @@ func (a *accountHandlers) profilePage(page *template.Template) http.HandlerFunc 
 			return
 		}
 		data.Track = findCareerTrack(catalog.Track)
-		routeCodes, err := routeSkillCodes(catalog)
+		routeCodes, err := RouteSkillCodes(catalog)
 		if err != nil {
 			accountError(w, err)
 			return
 		}
-		data.Summary = summarizeProgress(routeCodes, catalog.Progress, time.Now())
+		data.Summary = SummarizeProgress(routeCodes, catalog.Progress, time.Now())
 		if data.Summary.TotalCount > 0 {
 			data.Percent = 100 * data.Summary.StudiedCount / data.Summary.TotalCount
 		}
-		for _, code := range rankProblemSkills(catalog.Codes, catalog.Progress) {
+		for _, code := range RankProblemSkills(catalog.Codes, catalog.Progress) {
 			label := "Плохо с практикой"
 			if catalog.Progress[code].Status == "not_understood" {
 				label = "Не понял тему"

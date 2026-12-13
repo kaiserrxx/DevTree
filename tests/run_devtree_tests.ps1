@@ -2,7 +2,7 @@
 
 $ErrorActionPreference = 'Stop'
 
-if (-not (Test-Path -LiteralPath 'accounts_integration_test.go' -PathType Leaf)) {
+if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'accounts_integration_test.go') -PathType Leaf)) {
     throw 'Открой папку DevTree, в которой применён патч с тестами аккаунтов.'
 }
 $go = Get-Command 'go.exe' -CommandType Application
@@ -72,7 +72,7 @@ try {
         throw 'Не удалось создать тестовую базу devtree_test.'
     }
 
-    & $go.Source test -tags=integration -count=1 -v ./...
+    & $go.Source test -C $PSScriptRoot -tags=integration -coverpkg=devtree/internal/app -count=1 -v ./...
     $testResult = $LASTEXITCODE
 } finally {
     $stopped = $true

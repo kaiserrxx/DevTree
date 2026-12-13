@@ -1,15 +1,15 @@
-package main
+package app
 
 import "fmt"
 
-type skillDependency struct {
+type SkillDependency struct {
 	SkillCode        string `json:"skill_code"`
 	PrerequisiteCode string `json:"prerequisite_code"`
 }
 
-// buildRoadmap returns the skills still needed for target, with prerequisites first.
+// BuildRoadmap returns the skills still needed for target, with prerequisites first.
 // Progress is optional. Missing statuses are treated as not started.
-func buildRoadmap(target string, skillCodes []string, dependencies []skillDependency, statuses map[string]string) ([]string, error) {
+func BuildRoadmap(target string, skillCodes []string, dependencies []SkillDependency, statuses map[string]string) ([]string, error) {
 	knownSkills := make(map[string]bool, len(skillCodes))
 	for _, code := range skillCodes {
 		knownSkills[code] = true

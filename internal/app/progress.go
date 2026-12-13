@@ -1,4 +1,4 @@
-package main
+package app
 
 import (
 	"log"
@@ -47,7 +47,7 @@ func saveProgressAndRedirect(w http.ResponseWriter, r *http.Request, db *pgxpool
 		ON CONFLICT (profile_id, skill_id) DO UPDATE SET
 			status = EXCLUDED.status,
 			first_studied_at = COALESCE(skill_progress.first_studied_at, EXCLUDED.first_studied_at)
-	`, profileID(r.Context()), skillCode, status)
+	`, ProfileID(r.Context()), skillCode, status)
 	if err != nil {
 		log.Println("Ошибка сохранения прогресса:", err)
 		http.Error(w, "Ошибка базы данных", http.StatusInternalServerError)

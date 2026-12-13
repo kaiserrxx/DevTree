@@ -1,9 +1,9 @@
-package main
+package app
 
 import (
 	"bytes"
 	"context"
-	"embed"
+	lessondata "devtree/lessons"
 	"encoding/json"
 	"fmt"
 	"html/template"
@@ -13,9 +13,6 @@ import (
 	"sort"
 	"strings"
 )
-
-//go:embed lessons/*.json
-var lessonFiles embed.FS
 
 type lesson struct {
 	Order   int
@@ -55,14 +52,14 @@ type lesson struct {
 	}
 }
 
-func loadLessons() (map[string]lesson, error) {
-	files, err := lessonFiles.ReadDir("lessons")
+func LoadLessons() (map[string]lesson, error) {
+	files, err := lessondata.Files.ReadDir(".")
 	if err != nil {
 		return nil, err
 	}
 	lessons := make(map[string]lesson, len(files))
 	for _, file := range files {
-		raw, err := lessonFiles.ReadFile("lessons/" + file.Name())
+		raw, err := lessondata.Files.ReadFile(file.Name())
 		if err != nil {
 			return nil, err
 		}
@@ -76,36 +73,36 @@ func loadLessons() (map[string]lesson, error) {
 	return lessons, nil
 }
 
-type studyPages struct {
-	loadCatalog func(context.Context) (analyticsCatalog, error)
-	lessons     map[string]lesson
-	treePage    *template.Template
-	learnPage   *template.Template
+type StudyPages struct {
+	LoadCatalog func(context.Context) (AnalyticsCatalog, error)
+	Lessons     map[string]lesson
+	TreePage    *template.Template
+	LearnPage   *template.Template
 }
 
-type studyNode struct {
-	analyticsSkill
+type StudyNode struct {
+	AnalyticsSkill
 	Status        string
 	StatusLabel   string
 	HasLesson     bool
 	Selected      bool
 	Required      bool
-	Prerequisites []analyticsSkill
+	Prerequisites []AnalyticsSkill
 }
 
-type studyGroup struct {
+type StudyGroup struct {
 	Title string
-	Nodes []*studyNode
+	Nodes []*StudyNode
 }
 
 type studyView struct {
 	Track      careerTrack
-	Remaining  []analyticsSkill
+	Remaining  []AnalyticsSkill
 	Map        skillMapView
 	CompactMap skillMapView
 	ShowAll    bool
-	Groups     []studyGroup
-	Skill      *studyNode
+	Groups     []StudyGroup
+	Skill      *StudyNode
 	Lesson     *lesson
 	Completed  int
 	Total      int
@@ -121,12 +118,12 @@ var studyStatusLabels = map[string]string{
 	"not_understood": "Не понял тему",
 }
 
-func (p studyPages) view(catalog analyticsCatalog, selected string, lessonsOnly bool) studyView {
+func (p StudyPages) view(catalog AnalyticsCatalog, selected string, lessonsOnly bool) studyView {
 	data := studyView{}
-	nodes := make(map[string]*studyNode, len(catalog.Codes))
+	nodes := make(map[string]*StudyNode, len(catalog.Codes))
 	codes := append([]string(nil), catalog.Codes...)
 	sort.SliceStable(codes, func(i, j int) bool {
-		left, right := p.lessons[codes[i]].Order, p.lessons[codes[j]].Order
+		left, right := p.Lessons[codes[i]].Order, p.Lessons[codes[j]].Order
 		if left == 0 {
 			return false
 		}
@@ -134,7 +131,7 @@ func (p studyPages) view(catalog analyticsCatalog, selected string, lessonsOnly 
 	})
 
 	for _, code := range codes {
-		content, hasLesson := p.lessons[code]
+		content, hasLesson := p.Lessons[code]
 		if lessonsOnly && !hasLesson {
 			continue
 		}
@@ -142,8 +139,8 @@ func (p studyPages) view(catalog analyticsCatalog, selected string, lessonsOnly 
 		if status == "" {
 			status = "not_started"
 		}
-		node := &studyNode{
-			analyticsSkill: catalog.Skills[code],
+		node := &StudyNode{
+			AnalyticsSkill: catalog.Skills[code],
 			Status:         status,
 			StatusLabel:    studyStatusLabels[status],
 			HasLesson:      hasLesson,
@@ -160,7 +157,7 @@ func (p studyPages) view(catalog analyticsCatalog, selected string, lessonsOnly 
 		}
 		last := len(data.Groups) - 1
 		if last < 0 || data.Groups[last].Title != track {
-			data.Groups = append(data.Groups, studyGroup{Title: track})
+			data.Groups = append(data.Groups, StudyGroup{Title: track})
 			last++
 		}
 		data.Groups[last].Nodes = append(data.Groups[last].Nodes, node)
@@ -180,14 +177,14 @@ func (p studyPages) view(catalog analyticsCatalog, selected string, lessonsOnly 
 		data.Percent = 100 * data.Completed / data.Total
 	}
 	data.Skill = nodes[selected]
-	if content, ok := p.lessons[selected]; data.Skill != nil && ok {
+	if content, ok := p.Lessons[selected]; data.Skill != nil && ok {
 		data.Lesson = &content
 	}
 	return data
 }
 
-func (p studyPages) tree(w http.ResponseWriter, r *http.Request) {
-	catalog, err := p.loadCatalog(r.Context())
+func (p StudyPages) Tree(w http.ResponseWriter, r *http.Request) {
+	catalog, err := p.LoadCatalog(r.Context())
 	if err != nil {
 		log.Println("Ошибка загрузки дерева:", err)
 		http.Error(w, "Не удалось загрузить дерево навыков.", http.StatusInternalServerError)
@@ -202,9 +199,9 @@ func (p studyPages) tree(w http.ResponseWriter, r *http.Request) {
 	selected := r.URL.Query().Get("skill")
 	track := findCareerTrack(catalog.Track)
 	showAll := r.URL.Query().Get("all") == "1"
-	var remaining []analyticsSkill
+	var remaining []AnalyticsSkill
 	if track.Goal != "" {
-		codes, err := routeSkillCodes(catalog)
+		codes, err := RouteSkillCodes(catalog)
 		if err != nil {
 			log.Println("Ошибка построения маршрута:", err)
 			http.Error(w, "Не удалось построить маршрут.", http.StatusInternalServerError)
@@ -230,17 +227,17 @@ func (p studyPages) tree(w http.ResponseWriter, r *http.Request) {
 	if showAll || track.Goal == "" {
 		goalName = ""
 	}
-	data.Map = skillMapView{Rows: buildSkillMap(data.Groups, goalName, 4), ShowAll: showAll}
-	data.CompactMap = skillMapView{Rows: buildSkillMap(data.Groups, goalName, 2), ShowAll: showAll}
+	data.Map = skillMapView{Rows: BuildSkillMap(data.Groups, goalName, 4), ShowAll: showAll}
+	data.CompactMap = skillMapView{Rows: BuildSkillMap(data.Groups, goalName, 2), ShowAll: showAll}
 	if selected != "" && data.Skill == nil {
 		http.NotFound(w, r)
 		return
 	}
-	renderStudyPage(w, p.treePage, data)
+	renderStudyPage(w, p.TreePage, data)
 }
 
-func (p studyPages) learn(w http.ResponseWriter, r *http.Request) {
-	catalog, err := p.loadCatalog(r.Context())
+func (p StudyPages) Learn(w http.ResponseWriter, r *http.Request) {
+	catalog, err := p.LoadCatalog(r.Context())
 	if err != nil {
 		log.Println("Ошибка загрузки курса:", err)
 		http.Error(w, "Не удалось загрузить курс.", http.StatusInternalServerError)
@@ -252,7 +249,7 @@ func (p studyPages) learn(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	renderStudyPage(w, p.learnPage, data)
+	renderStudyPage(w, p.LearnPage, data)
 }
 
 func renderStudyPage(w http.ResponseWriter, page *template.Template, data any) {
@@ -266,7 +263,7 @@ func renderStudyPage(w http.ResponseWriter, page *template.Template, data any) {
 	_, _ = body.WriteTo(w)
 }
 
-func logoutConfirmation(page *template.Template) http.HandlerFunc {
+func LogoutConfirmation(page *template.Template) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		back := "/"
 		switch r.URL.Query().Get("from") {

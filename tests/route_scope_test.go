@@ -1,15 +1,17 @@
-package main
+package tests
 
 import (
+	"devtree/internal/app"
+
 	"slices"
 	"testing"
 	"time"
 )
 
 func TestRouteScopeChangesWithTrackButKeepsProgress(t *testing.T) {
-	catalog := analyticsCatalog{
+	catalog := app.AnalyticsCatalog{
 		Codes: []string{"terminal", "git", "go", "python", "http", "rest", "deploy", "python-backend"},
-		Dependencies: []skillDependency{
+		Dependencies: []app.SkillDependency{
 			{SkillCode: "git", PrerequisiteCode: "terminal"},
 			{SkillCode: "go", PrerequisiteCode: "terminal"},
 			{SkillCode: "python", PrerequisiteCode: "terminal"},
@@ -22,7 +24,7 @@ func TestRouteScopeChangesWithTrackButKeepsProgress(t *testing.T) {
 			{SkillCode: "python-backend", PrerequisiteCode: "python"},
 			{SkillCode: "python-backend", PrerequisiteCode: "http"},
 		},
-		Progress: map[string]skillProgress{
+		Progress: map[string]app.SkillProgress{
 			"terminal": {Status: "studied"},
 			"http":     {Status: "studied"},
 			"go":       {Status: "studied"},
@@ -30,27 +32,27 @@ func TestRouteScopeChangesWithTrackButKeepsProgress(t *testing.T) {
 	}
 
 	catalog.Track = "go-backend"
-	goCodes, err := routeSkillCodes(catalog)
+	goCodes, err := app.RouteSkillCodes(catalog)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !slices.Equal(goCodes, []string{"terminal", "git", "go", "http", "rest", "deploy"}) {
 		t.Fatalf("Go route = %v", goCodes)
 	}
-	goSummary := summarizeProgress(goCodes, catalog.Progress, time.Now())
+	goSummary := app.SummarizeProgress(goCodes, catalog.Progress, time.Now())
 	if goSummary.StudiedCount != 3 || goSummary.TotalCount != 6 {
 		t.Fatalf("Go progress = %d/%d", goSummary.StudiedCount, goSummary.TotalCount)
 	}
 
 	catalog.Track = "python-backend"
-	pythonCodes, err := routeSkillCodes(catalog)
+	pythonCodes, err := app.RouteSkillCodes(catalog)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !slices.Equal(pythonCodes, []string{"terminal", "git", "python", "http", "python-backend"}) {
 		t.Fatalf("Python route = %v", pythonCodes)
 	}
-	pythonSummary := summarizeProgress(pythonCodes, catalog.Progress, time.Now())
+	pythonSummary := app.SummarizeProgress(pythonCodes, catalog.Progress, time.Now())
 	if pythonSummary.StudiedCount != 2 || pythonSummary.TotalCount != 5 {
 		t.Fatalf("Python progress = %d/%d", pythonSummary.StudiedCount, pythonSummary.TotalCount)
 	}
@@ -59,7 +61,7 @@ func TestRouteScopeChangesWithTrackButKeepsProgress(t *testing.T) {
 	}
 
 	catalog.Track = "self"
-	selfCodes, err := routeSkillCodes(catalog)
+	selfCodes, err := app.RouteSkillCodes(catalog)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,20 +71,20 @@ func TestRouteScopeChangesWithTrackButKeepsProgress(t *testing.T) {
 
 	catalog.Track = "go-backend"
 	for _, code := range goCodes {
-		catalog.Progress[code] = skillProgress{Status: "studied"}
+		catalog.Progress[code] = app.SkillProgress{Status: "studied"}
 	}
 	statuses := make(map[string]string, len(goCodes))
 	for _, code := range goCodes {
 		statuses[code] = catalog.Progress[code].Status
 	}
-	remaining, err := buildRoadmap("deploy", catalog.Codes, catalog.Dependencies, statuses)
+	remaining, err := app.BuildRoadmap("deploy", catalog.Codes, catalog.Dependencies, statuses)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(remaining) != 0 {
 		t.Fatalf("the completed track still has steps: %v", remaining)
 	}
-	complete := summarizeProgress(goCodes, catalog.Progress, time.Now())
+	complete := app.SummarizeProgress(goCodes, catalog.Progress, time.Now())
 	if complete.StudiedCount != complete.TotalCount {
 		t.Fatalf("completed track progress = %d/%d", complete.StudiedCount, complete.TotalCount)
 	}

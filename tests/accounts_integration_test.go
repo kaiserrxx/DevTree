@@ -1,11 +1,12 @@
 //go:build integration
 
-package main
+package tests
 
 import (
+	"devtree/internal/app"
+
 	"context"
 	"crypto/rand"
-	"html/template"
 	"io"
 	"net/http"
 	"net/http/cookiejar"
@@ -21,7 +22,7 @@ import (
 const testDatabaseURL = "postgres://devtree_test:devtree_test@127.0.0.1:55432/devtree_test?sslmode=disable"
 
 func TestRegistrationAndLogin(t *testing.T) {
-	address, _ := startAccountTestServer(t)
+	address, db := startAccountTestServer(t)
 	browser := newAccountTestBrowser(t, address)
 	browser.request("/profile", nil, http.StatusSeeOther, "/register")
 	page := browser.request("/register", nil, http.StatusOK, "")
@@ -29,12 +30,27 @@ func TestRegistrationAndLogin(t *testing.T) {
 
 	const name, password = "Тест регистрации", "trees!"
 	email := newTestEmail()
+	checkAccount := func(wantSessions int) {
+		t.Helper()
+		var users, sessions int
+		err := db.QueryRow(t.Context(), `
+ SELECT count(DISTINCT u.id), count(s.user_id)
+ FROM users u LEFT JOIN user_sessions s ON s.user_id=u.id
+ WHERE lower(u.email)=lower($1)`, email).Scan(&users, &sessions)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if users != 1 || sessions != wantSessions {
+			t.Fatalf("аккаунтов %d, сессий %d, ожидалось 1 и %d", users, sessions, wantSessions)
+		}
+	}
 	registration := url.Values{"name": {name}, "email": {email}, "password": {"trees1"}}
 	browser.request("/register", registration, http.StatusBadRequest, "")
 	browser.request("/profile", nil, http.StatusSeeOther, "/register")
 
 	registration.Set("password", password)
 	browser.request("/register", registration, http.StatusSeeOther, "/learning-track")
+	checkAccount(1)
 	profile := browser.request("/profile", nil, http.StatusOK, "")
 	requirePageText(t, profile, name, email)
 
@@ -44,15 +60,20 @@ func TestRegistrationAndLogin(t *testing.T) {
 	// Новый браузер начинает с пустыми cookie.
 	browser = newAccountTestBrowser(t, address)
 	registration.Set("email", strings.ToUpper(email))
-	browser.request("/register", registration, http.StatusConflict, "")
+	page = browser.request("/register", registration, http.StatusConflict, "")
+	requirePageText(t, page, "Аккаунт с этой почтой уже есть.")
+	checkAccount(0)
 	browser.request("/profile", nil, http.StatusSeeOther, "/register")
 
 	login := url.Values{"email": {email}, "password": {"wrong!"}}
-	browser.request("/login", login, http.StatusUnauthorized, "")
+	page = browser.request("/login", login, http.StatusUnauthorized, "")
+	requirePageText(t, page, "Проверь почту и пароль.")
+	checkAccount(0)
 	browser.request("/profile", nil, http.StatusSeeOther, "/register")
 
 	login.Set("password", password)
 	browser.request("/login", login, http.StatusSeeOther, "/")
+	checkAccount(1)
 	profile = browser.request("/profile", nil, http.StatusOK, "")
 	requirePageText(t, profile, name, email)
 }
@@ -110,35 +131,10 @@ func startAccountTestServer(t *testing.T) (string, *pgxpool.Pool) {
 	if err := db.Ping(ctx); err != nil {
 		t.Fatalf("тестовая PostgreSQL недоступна на 127.0.0.1:55432: %v", err)
 	}
-	if err := migrate(ctx, db); err != nil {
+	if err := app.Migrate(ctx, db); err != nil {
 		t.Fatalf("миграции тестовой базы: %v", err)
 	}
-	accounts := &accountHandlers{
-		db:   db,
-		page: template.Must(template.ParseFiles("templates/account.html")),
-	}
-	profile := template.Must(template.ParseFiles("templates/account_profile.html", "templates/site_nav.html"))
-	mux := http.NewServeMux()
-	accounts.mount(mux)
-	load := func(ctx context.Context) (analyticsCatalog, error) {
-		return loadAnalyticsCatalog(ctx, db)
-	}
-	lessons, err := loadLessons()
-	if err != nil {
-		t.Fatal(err)
-	}
-	study := studyPages{
-		loadCatalog: load,
-		lessons:     lessons,
-		treePage:    template.Must(template.ParseFiles("templates/skill_tree.html", "templates/site_nav.html")),
-	}
-	analytics := template.Must(template.ParseFiles("templates/analytics.html", "templates/site_nav.html"))
-	mux.HandleFunc("GET /{$}", accounts.requireLogin(study.tree))
-	mux.HandleFunc("GET /analytics", accounts.requireLogin(analyticsHandler(analytics, load)))
-	mux.HandleFunc("GET /profile", accounts.requireLogin(accounts.profilePage(profile)))
-	mux.HandleFunc("POST /progress", accounts.requireLogin(progressHandler(db)))
-	mux.HandleFunc("POST /learning-track", accounts.requireLogin(accounts.saveTrack))
-	server := httptest.NewServer(http.NewCrossOriginProtection().Handler(mux))
+	server := httptest.NewServer(app.NewHandler(db))
 	t.Cleanup(server.Close)
 	return server.URL, db
 }

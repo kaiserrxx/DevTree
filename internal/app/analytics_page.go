@@ -1,4 +1,4 @@
-package main
+package app
 
 import (
 	"context"
@@ -8,18 +8,18 @@ import (
 	"time"
 )
 
-type analyticsSkill struct {
+type AnalyticsSkill struct {
 	Code        string
 	Name        string
 	Description string
 }
 
-type analyticsCatalog struct {
+type AnalyticsCatalog struct {
 	Track        string
 	Codes        []string
-	Skills       map[string]analyticsSkill
-	Dependencies []skillDependency
-	Progress     map[string]skillProgress
+	Skills       map[string]AnalyticsSkill
+	Dependencies []SkillDependency
+	Progress     map[string]SkillProgress
 }
 
 type analyticsProblem struct {
@@ -28,7 +28,7 @@ type analyticsProblem struct {
 	Label string
 }
 
-func analyticsHandler(tmpl *template.Template, load func(context.Context) (analyticsCatalog, error)) http.HandlerFunc {
+func AnalyticsHandler(tmpl *template.Template, load func(context.Context) (AnalyticsCatalog, error)) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		catalog, err := load(r.Context())
 		if err != nil {
@@ -41,7 +41,7 @@ func analyticsHandler(tmpl *template.Template, load func(context.Context) (analy
 		if target == "" {
 			target = findCareerTrack(catalog.Track).Goal
 		}
-		routeCodes, err := routeSkillCodes(catalog)
+		routeCodes, err := RouteSkillCodes(catalog)
 		if err != nil {
 			log.Println("Ошибка построения маршрута для статистики:", err)
 			http.Error(w, "Не удалось получить статистику маршрута.", http.StatusInternalServerError)
@@ -49,14 +49,14 @@ func analyticsHandler(tmpl *template.Template, load func(context.Context) (analy
 		}
 
 		data := struct {
-			Skills     []analyticsSkill
+			Skills     []AnalyticsSkill
 			Target     string
 			TrackGoal  string
-			Route      []analyticsSkill
+			Route      []AnalyticsSkill
 			RouteError bool
-			Summary    progressSummary
+			Summary    ProgressSummary
 			Problems   []analyticsProblem
-		}{Target: target, TrackGoal: findCareerTrack(catalog.Track).Goal, Summary: summarizeProgress(routeCodes, catalog.Progress, time.Now())}
+		}{Target: target, TrackGoal: findCareerTrack(catalog.Track).Goal, Summary: SummarizeProgress(routeCodes, catalog.Progress, time.Now())}
 		statuses := make(map[string]string, len(catalog.Codes))
 		for _, code := range catalog.Codes {
 			data.Skills = append(data.Skills, catalog.Skills[code])
@@ -68,7 +68,7 @@ func analyticsHandler(tmpl *template.Template, load func(context.Context) (analy
 				http.Error(w, "Навык не найден.", http.StatusNotFound)
 				return
 			}
-			route, err := buildRoadmap(target, catalog.Codes, catalog.Dependencies, statuses)
+			route, err := BuildRoadmap(target, catalog.Codes, catalog.Dependencies, statuses)
 			if err != nil {
 				log.Println("Ошибка построения маршрута:", err)
 				data.RouteError = true
@@ -78,7 +78,7 @@ func analyticsHandler(tmpl *template.Template, load func(context.Context) (analy
 			}
 		}
 
-		for _, code := range rankProblemSkills(catalog.Codes, catalog.Progress) {
+		for _, code := range RankProblemSkills(catalog.Codes, catalog.Progress) {
 			label := "Плохо с практикой"
 			if statuses[code] == "not_understood" {
 				label = "Не понял тему"

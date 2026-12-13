@@ -1,4 +1,4 @@
-package main
+package app
 
 import (
 	"context"
@@ -7,16 +7,16 @@ import (
 	"net/http"
 )
 
-const profileCookie = "devtree_profile"
+const ProfileCookie = "devtree_profile"
 
 type profileKey struct{}
 
-func profileID(ctx context.Context) string {
+func ProfileID(ctx context.Context) string {
 	id, _ := ctx.Value(profileKey{}).(string)
 	return id
 }
 
-func browserProfile(next http.Handler) http.Handler {
+func BrowserProfile(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" && r.URL.Path != "/progress" && r.URL.Path != "/analytics" {
 			next.ServeHTTP(w, r)
@@ -32,7 +32,7 @@ func browserProfile(next http.Handler) http.Handler {
 			}
 			id = hex.EncodeToString(token[:])
 			http.SetCookie(w, &http.Cookie{
-				Name:     profileCookie,
+				Name:     ProfileCookie,
 				Value:    id,
 				Path:     "/",
 				MaxAge:   365 * 24 * 60 * 60,
@@ -47,7 +47,7 @@ func browserProfile(next http.Handler) http.Handler {
 }
 
 func browserProfileID(r *http.Request) string {
-	cookie, err := r.Cookie(profileCookie)
+	cookie, err := r.Cookie(ProfileCookie)
 	if err != nil {
 		return ""
 	}

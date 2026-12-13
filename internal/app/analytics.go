@@ -1,13 +1,13 @@
-package main
+package app
 
 import "time"
 
-type skillProgress struct {
+type SkillProgress struct {
 	Status         string     `json:"status"`
 	FirstStudiedAt *time.Time `json:"first_studied_at"`
 }
 
-type progressSummary struct {
+type ProgressSummary struct {
 	TotalCount    int
 	StudiedCount  int
 	FirstToday    int
@@ -15,13 +15,13 @@ type progressSummary struct {
 	ForecastNext7 int
 }
 
-// summarizeProgress uses the calendar in now's time zone, including today in the seven-day window.
+// SummarizeProgress uses the calendar in now's time zone, including today in the seven-day window.
 // skillCodes is the catalog of unique skill codes for this profile's progress.
-func summarizeProgress(skillCodes []string, progress map[string]skillProgress, now time.Time) progressSummary {
+func SummarizeProgress(skillCodes []string, progress map[string]SkillProgress, now time.Time) ProgressSummary {
 	year, month, day := now.Date()
 	startOfToday := time.Date(year, month, day, 0, 0, 0, 0, now.Location())
 	startOfWindow := startOfToday.AddDate(0, 0, -6)
-	summary := progressSummary{TotalCount: len(skillCodes)}
+	summary := ProgressSummary{TotalCount: len(skillCodes)}
 
 	for _, code := range skillCodes {
 		skill := progress[code]
@@ -43,8 +43,8 @@ func summarizeProgress(skillCodes []string, progress map[string]skillProgress, n
 	return summary
 }
 
-// rankProblemSkills keeps catalog order among skills with the same status.
-func rankProblemSkills(skillCodes []string, progress map[string]skillProgress) []string {
+// RankProblemSkills keeps catalog order among skills with the same status.
+func RankProblemSkills(skillCodes []string, progress map[string]SkillProgress) []string {
 	notUnderstood := make([]string, 0)
 	var needsPractice []string
 	for _, code := range skillCodes {

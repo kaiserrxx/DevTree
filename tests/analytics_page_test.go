@@ -1,6 +1,8 @@
-package main
+package tests
 
 import (
+	"devtree/internal/app"
+
 	"context"
 	"html/template"
 	"net/http"
@@ -11,9 +13,9 @@ import (
 
 func TestAnalyticsPageShowsRemainingRoute(t *testing.T) {
 	example, codes, progress := loadGoBackendExample(t)
-	skills := make(map[string]analyticsSkill, len(codes))
+	skills := make(map[string]app.AnalyticsSkill, len(codes))
 	for _, code := range codes {
-		skills[code] = analyticsSkill{Code: code, Name: code}
+		skills[code] = app.AnalyticsSkill{Code: code, Name: code}
 	}
 
 	tmpl, err := template.ParseFiles("templates/analytics.html", "templates/site_nav.html")
@@ -23,8 +25,8 @@ func TestAnalyticsPageShowsRemainingRoute(t *testing.T) {
 	if tmpl.Lookup("site-nav") == nil {
 		t.Fatal("шаблон site-nav отсутствует в templates/site_nav.html")
 	}
-	handler := analyticsHandler(tmpl, func(context.Context) (analyticsCatalog, error) {
-		return analyticsCatalog{
+	handler := app.AnalyticsHandler(tmpl, func(context.Context) (app.AnalyticsCatalog, error) {
+		return app.AnalyticsCatalog{
 			Codes:        codes,
 			Skills:       skills,
 			Dependencies: example.Dependencies,
@@ -49,15 +51,15 @@ func TestAnalyticsPageShowsRemainingRoute(t *testing.T) {
 
 func TestAnalyticsPageIndependentLearningHasNoAutomaticGoal(t *testing.T) {
 	tmpl := template.Must(template.ParseFiles("templates/analytics.html", "templates/site_nav.html"))
-	handler := analyticsHandler(tmpl, func(context.Context) (analyticsCatalog, error) {
-		return analyticsCatalog{
+	handler := app.AnalyticsHandler(tmpl, func(context.Context) (app.AnalyticsCatalog, error) {
+		return app.AnalyticsCatalog{
 			Track: "self",
 			Codes: []string{"go", "rest"},
-			Skills: map[string]analyticsSkill{
+			Skills: map[string]app.AnalyticsSkill{
 				"go":   {Code: "go", Name: "Go"},
 				"rest": {Code: "rest", Name: "REST API"},
 			},
-			Progress: map[string]skillProgress{"go": {Status: "studied"}},
+			Progress: map[string]app.SkillProgress{"go": {Status: "studied"}},
 		}, nil
 	})
 	response := httptest.NewRecorder()
@@ -77,26 +79,26 @@ func TestAnalyticsPageIndependentLearningHasNoAutomaticGoal(t *testing.T) {
 }
 
 func TestAnalyticsPageCountsOnlyChosenTrack(t *testing.T) {
-	catalog := analyticsCatalog{
+	catalog := app.AnalyticsCatalog{
 		Track: "go-backend",
 		Codes: []string{"terminal", "go", "deploy", "python"},
-		Skills: map[string]analyticsSkill{
+		Skills: map[string]app.AnalyticsSkill{
 			"terminal": {Code: "terminal", Name: "Терминал"},
 			"go":       {Code: "go", Name: "Go"},
 			"deploy":   {Code: "deploy", Name: "Деплой"},
 			"python":   {Code: "python", Name: "Python"},
 		},
-		Dependencies: []skillDependency{
+		Dependencies: []app.SkillDependency{
 			{SkillCode: "go", PrerequisiteCode: "terminal"},
 			{SkillCode: "deploy", PrerequisiteCode: "go"},
 		},
-		Progress: map[string]skillProgress{
+		Progress: map[string]app.SkillProgress{
 			"terminal": {Status: "studied"},
 			"python":   {Status: "studied"},
 		},
 	}
 	tmpl := template.Must(template.ParseFiles("templates/analytics.html", "templates/site_nav.html"))
-	handler := analyticsHandler(tmpl, func(context.Context) (analyticsCatalog, error) { return catalog, nil })
+	handler := app.AnalyticsHandler(tmpl, func(context.Context) (app.AnalyticsCatalog, error) { return catalog, nil })
 
 	response := httptest.NewRecorder()
 	handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/analytics", nil))

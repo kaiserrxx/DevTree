@@ -1,6 +1,8 @@
-package main
+package tests
 
 import (
+	"devtree/internal/app"
+
 	"context"
 	"html/template"
 	"net/http"
@@ -10,36 +12,36 @@ import (
 )
 
 func TestStudyPages(t *testing.T) {
-	lessons, err := loadLessons()
+	lessons, err := app.LoadLessons()
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(lessons) != 24 {
 		t.Fatalf("уроков = %d, ожидалось 24", len(lessons))
 	}
-	catalog := analyticsCatalog{
+	catalog := app.AnalyticsCatalog{
 		Codes: []string{"go", "terminal"},
-		Skills: map[string]analyticsSkill{
+		Skills: map[string]app.AnalyticsSkill{
 			"go":       {Code: "go", Name: "Go", Description: "Освой функции и структуры."},
 			"terminal": {Code: "terminal", Name: "Терминал и Linux"},
 		},
-		Dependencies: []skillDependency{{SkillCode: "go", PrerequisiteCode: "terminal"}},
-		Progress:     map[string]skillProgress{"terminal": {Status: "studied"}},
+		Dependencies: []app.SkillDependency{{SkillCode: "go", PrerequisiteCode: "terminal"}},
+		Progress:     map[string]app.SkillProgress{"terminal": {Status: "studied"}},
 	}
-	pages := studyPages{
-		loadCatalog: func(context.Context) (analyticsCatalog, error) {
+	pages := app.StudyPages{
+		LoadCatalog: func(context.Context) (app.AnalyticsCatalog, error) {
 			return catalog, nil
 		},
-		lessons:   lessons,
-		treePage:  template.Must(template.ParseFiles("templates/skill_tree.html", "templates/site_nav.html")),
-		learnPage: template.Must(template.ParseFiles("templates/learning.html", "templates/site_nav.html")),
+		Lessons:   lessons,
+		TreePage:  template.Must(template.ParseFiles("templates/skill_tree.html", "templates/site_nav.html")),
+		LearnPage: template.Must(template.ParseFiles("templates/learning.html", "templates/site_nav.html")),
 	}
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", pages.tree)
-	mux.HandleFunc("GET /learn", pages.learn)
-	mux.HandleFunc("GET /learn/{skill}", pages.learn)
-	mux.HandleFunc("GET /logout", logoutConfirmation(template.Must(template.ParseFiles("templates/logout_confirmation.html"))))
+	mux.HandleFunc("GET /{$}", pages.Tree)
+	mux.HandleFunc("GET /learn", pages.Learn)
+	mux.HandleFunc("GET /learn/{skill}", pages.Learn)
+	mux.HandleFunc("GET /logout", app.LogoutConfirmation(template.Must(template.ParseFiles("templates/logout_confirmation.html"))))
 
 	for _, tc := range []struct {
 		path string
@@ -70,14 +72,14 @@ func TestStudyPages(t *testing.T) {
 }
 
 func TestSkillMapShowsEachSkillOnce(t *testing.T) {
-	terminal := &studyNode{analyticsSkill: analyticsSkill{Code: "terminal"}}
-	goBasics := &studyNode{
-		analyticsSkill: analyticsSkill{Code: "go"},
-		Prerequisites:  []analyticsSkill{terminal.analyticsSkill},
+	terminal := &app.StudyNode{AnalyticsSkill: app.AnalyticsSkill{Code: "terminal"}}
+	goBasics := &app.StudyNode{
+		AnalyticsSkill: app.AnalyticsSkill{Code: "go"},
+		Prerequisites:  []app.AnalyticsSkill{terminal.AnalyticsSkill},
 	}
-	project := &studyNode{analyticsSkill: analyticsSkill{Code: "custom-project"}}
+	project := &app.StudyNode{AnalyticsSkill: app.AnalyticsSkill{Code: "custom-project"}}
 
-	rows := buildSkillMap([]studyGroup{{Nodes: []*studyNode{project, goBasics, terminal}}}, "Go Backend", 4)
+	rows := app.BuildSkillMap([]app.StudyGroup{{Nodes: []*app.StudyNode{project, goBasics, terminal}}}, "Go Backend", 4)
 	if len(rows) != 5 || rows[0].Title != "Старт" || !rows[0].First {
 		t.Fatalf("ожидалась карта с начальной точкой и пятью рядами, получено %d", len(rows))
 	}
@@ -93,13 +95,13 @@ func TestSkillMapShowsEachSkillOnce(t *testing.T) {
 }
 
 func TestStudyTreeRecalculatesProgressForTrack(t *testing.T) {
-	lessons, err := loadLessons()
+	lessons, err := app.LoadLessons()
 	if err != nil {
 		t.Fatal(err)
 	}
-	catalog := analyticsCatalog{
+	catalog := app.AnalyticsCatalog{
 		Codes: []string{"terminal", "git", "go", "python", "deploy", "python-backend"},
-		Skills: map[string]analyticsSkill{
+		Skills: map[string]app.AnalyticsSkill{
 			"terminal":       {Code: "terminal", Name: "Терминал и Linux"},
 			"git":            {Code: "git", Name: "Git и GitHub"},
 			"go":             {Code: "go", Name: "Go"},
@@ -107,7 +109,7 @@ func TestStudyTreeRecalculatesProgressForTrack(t *testing.T) {
 			"deploy":         {Code: "deploy", Name: "Деплой"},
 			"python-backend": {Code: "python-backend", Name: "Python Backend"},
 		},
-		Dependencies: []skillDependency{
+		Dependencies: []app.SkillDependency{
 			{SkillCode: "git", PrerequisiteCode: "terminal"},
 			{SkillCode: "go", PrerequisiteCode: "terminal"},
 			{SkillCode: "python", PrerequisiteCode: "terminal"},
@@ -116,15 +118,15 @@ func TestStudyTreeRecalculatesProgressForTrack(t *testing.T) {
 			{SkillCode: "python-backend", PrerequisiteCode: "python"},
 			{SkillCode: "python-backend", PrerequisiteCode: "git"},
 		},
-		Progress: map[string]skillProgress{
+		Progress: map[string]app.SkillProgress{
 			"terminal": {Status: "studied"},
 			"go":       {Status: "studied"},
 		},
 	}
-	pages := studyPages{
-		loadCatalog: func(context.Context) (analyticsCatalog, error) { return catalog, nil },
-		lessons:     lessons,
-		treePage:    template.Must(template.ParseFiles("templates/skill_tree.html", "templates/site_nav.html")),
+	pages := app.StudyPages{
+		LoadCatalog: func(context.Context) (app.AnalyticsCatalog, error) { return catalog, nil },
+		Lessons:     lessons,
+		TreePage:    template.Must(template.ParseFiles("templates/skill_tree.html", "templates/site_nav.html")),
 	}
 
 	tests := []struct {
@@ -141,7 +143,7 @@ func TestStudyTreeRecalculatesProgressForTrack(t *testing.T) {
 		t.Run(test.track, func(t *testing.T) {
 			catalog.Track = test.track
 			response := httptest.NewRecorder()
-			pages.tree(response, httptest.NewRequest(http.MethodGet, "/", nil))
+			pages.Tree(response, httptest.NewRequest(http.MethodGet, "/", nil))
 			if response.Code != http.StatusOK {
 				t.Fatalf("статус = %d, ответ: %s", response.Code, response.Body.String())
 			}

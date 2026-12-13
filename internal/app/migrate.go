@@ -1,8 +1,8 @@
-package main
+package app
 
 import (
 	"context"
-	"embed"
+	"devtree/migrations"
 	"fmt"
 	"io/fs"
 
@@ -10,10 +10,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-//go:embed migrations/*.sql
-var migrationFiles embed.FS
-
-func migrate(ctx context.Context, db *pgxpool.Pool) error {
+func Migrate(ctx context.Context, db *pgxpool.Pool) error {
 	tx, err := db.Begin(ctx)
 	if err != nil {
 		return err
@@ -30,11 +27,13 @@ func migrate(ctx context.Context, db *pgxpool.Pool) error {
 		return err
 	}
 
-	files, err := fs.Glob(migrationFiles, "migrations/*.sql")
+	files, err := fs.Glob(migrations.Files, "*.sql")
 	if err != nil {
 		return err
 	}
-	for _, name := range files {
+	for _, file := range files {
+		// Сохраняем прежние имена в журнале уже применённых миграций.
+		name := "migrations/" + file
 		var applied bool
 		if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM public.schema_migrations WHERE name = $1)", name).Scan(&applied); err != nil {
 			return err
@@ -42,7 +41,7 @@ func migrate(ctx context.Context, db *pgxpool.Pool) error {
 		if applied {
 			continue
 		}
-		sql, err := migrationFiles.ReadFile(name)
+		sql, err := migrations.Files.ReadFile(file)
 		if err != nil {
 			return err
 		}
