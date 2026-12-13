@@ -1,3 +1,8 @@
+/* Общий фон всех страниц DevTree. */
+body {
+    background: #fcf8fa;
+}
+
 .account-page {
     box-sizing: border-box;
     display: grid;
@@ -5,7 +10,6 @@
     place-items: center;
     margin: 0;
     padding: 24px;
-    background: #fff;
     color: #333;
     font: 16px/1.5 Arial, sans-serif;
 }
@@ -93,6 +97,61 @@
     border-radius: 6px;
     background: #fff0f3;
     color: #842447;
+}
+
+.home-link {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    min-height: 37px;
+    color: #292129;
+    font: bold 23px/1.2 Arial, sans-serif;
+    letter-spacing: -.04em;
+    text-decoration: none;
+}
+
+.home-link:hover {
+    color: #842447;
+}
+
+#show-help {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 3;
+    box-sizing: border-box;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #842447;
+    box-shadow: 0 4px 14px #57122d38;
+    color: #fff;
+    font: bold 23px/1 Arial, sans-serif;
+    cursor: pointer;
+}
+
+#show-help:hover {
+    background: #a33259;
+}
+
+/* На узком экране оставляем место над меню и под последней кнопкой. */
+@media (max-width: 760px) {
+    .home-link {
+        top: 12px;
+        left: 16px;
+    }
+
+    body.account-page,
+    body:has(> .site-nav),
+    body.study-page .study-shell {
+        padding-top: 64px;
+        padding-bottom: 80px;
+    }
 }
 
 .site-nav {

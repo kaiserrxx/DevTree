@@ -1,4 +1,21 @@
+{{define "site-tools"}}
+<a class="home-link" href="/">DevTree</a>
+<button id="show-help" type="button" aria-label="О приложении DevTree" aria-controls="help-dialog" aria-haspopup="dialog"
+    commandfor="help-dialog" command="show-modal">?</button>
+<dialog class="logout-dialog" id="help-dialog" aria-labelledby="help-title">
+    <h2 id="help-title">О приложении DevTree</h2>
+    <p>DevTree помогает составить план изучения Go или Python.</p>
+    <p>Выбери направление или учись самостоятельно. Открой навык в дереве, пройди урок и отметь свой прогресс.</p>
+    <p>В «Аналитике» ты увидишь оставшиеся шаги и темы для повторения.</p>
+    <form class="logout-actions" method="dialog">
+        <button type="submit" autofocus>Понятно</button>
+    </form>
+</dialog>
+<script defer src="/static/site_nav.js?v=4"></script>
+{{end}}
+
 {{define "site-nav"}}
+{{template "site-tools"}}
 <nav class="site-nav" aria-label="Разделы DevTree">
     <a href="/"{{if eq . "tree"}} aria-current="page"{{end}}>Дерево</a>
     <a href="/learn"{{if eq . "learn"}} aria-current="page"{{end}}>Обучение</a>
@@ -17,5 +34,4 @@
         <button type="submit">Да, выйти</button>
     </form>
 </dialog>
-<script defer src="/static/site_nav.js"></script>
 {{end}}

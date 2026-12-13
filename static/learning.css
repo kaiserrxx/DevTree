@@ -5,7 +5,6 @@
     --accent-soft: #f9ecf1;
     --border: #e8dce2;
     margin: 0;
-    background: #fcf8fa;
     color: var(--ink);
     font: 16px/1.6 Arial, sans-serif;
 }
@@ -25,10 +24,6 @@
     width: min(1120px, calc(100% - 32px));
     margin: 0 auto;
     padding: 24px 0 48px;
-}
-
-.tree-page {
-    background: #fefefe;
 }
 
 .tree-page .site-nav {

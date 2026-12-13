@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Дерево навыков · DevTree</title>
-    <link rel="stylesheet" href="/static/account.css">
-    <link rel="stylesheet" href="/static/learning.css?v=skill-map-2">
+    <link rel="stylesheet" href="/static/account.css?v=4">
+    <link rel="stylesheet" href="/static/learning.css?v=4">
 </head>
 <body class="study-page tree-page">
     <main class="study-shell">
@@ -106,7 +106,7 @@
             <li>
                 <a class="skill-node{{if .Required}} skill-required{{end}}" href="/?skill={{.Code}}{{if $.ShowAll}}&amp;all=1{{end}}#skill-detail"{{if .Selected}} aria-current="true"{{end}}>
                     <strong>{{.Name}}</strong>
-                    <span class="skill-node-status">{{.StatusLabel}}</span>
+                    <span class="skill-node-status skill-state {{.Status}}">{{.StatusLabel}}</span>
                     {{if .Required}}<span class="skill-node-status">Сначала изучи этот навык, чтобы усвоить необходимое</span>{{end}}
                 </a>
             </li>

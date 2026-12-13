@@ -35,16 +35,16 @@ func NewHandler(db Database) http.Handler {
 		TreePage:  template.Must(template.ParseFiles("templates/skill_tree.html", "templates/site_nav.html")),
 		LearnPage: template.Must(template.ParseFiles("templates/learning.html", "templates/site_nav.html")),
 	}
-	logoutPage := template.Must(template.ParseFiles("templates/logout_confirmation.html"))
+	logoutPage := template.Must(template.ParseFiles("templates/logout_confirmation.html", "templates/site_nav.html"))
 
 	mux := http.NewServeMux()
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	accounts := &accountHandlers{
 		db:   db,
-		page: template.Must(template.ParseFiles("templates/account.html")),
+		page: template.Must(template.ParseFiles("templates/account.html", "templates/site_nav.html")),
 	}
 	accounts.mount(mux)
-	trackPage := template.Must(template.ParseFiles("templates/choose_track.html"))
+	trackPage := template.Must(template.ParseFiles("templates/choose_track.html", "templates/site_nav.html"))
 	mux.HandleFunc("GET /learning-track", accounts.requireLogin(accounts.chooseTrack(trackPage)))
 	mux.HandleFunc("POST /learning-track", accounts.requireLogin(accounts.saveTrack))
 	profilePage := template.Must(template.ParseFiles("templates/account_profile.html", "templates/site_nav.html"))

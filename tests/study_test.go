@@ -41,7 +41,7 @@ func TestStudyPages(t *testing.T) {
 	mux.HandleFunc("GET /{$}", pages.Tree)
 	mux.HandleFunc("GET /learn", pages.Learn)
 	mux.HandleFunc("GET /learn/{skill}", pages.Learn)
-	mux.HandleFunc("GET /logout", app.LogoutConfirmation(template.Must(template.ParseFiles("templates/logout_confirmation.html"))))
+	mux.HandleFunc("GET /logout", app.LogoutConfirmation(template.Must(template.ParseFiles("templates/logout_confirmation.html", "templates/site_nav.html"))))
 
 	for _, tc := range []struct {
 		path string

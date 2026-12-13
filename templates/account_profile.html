@@ -4,12 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Профиль · DevTree</title>
-    <link rel="stylesheet" href="/static/account.css">
+    <link rel="stylesheet" href="/static/account.css?v=4">
 </head>
 <body class="account-page">
     <main class="account-card">
         {{template "site-nav" "profile"}}
-        <p class="account-brand">DevTree</p>
         <h1>Профиль</h1>
         <p><strong>Имя:</strong> {{.Name}}<br><strong>Почта:</strong> {{.Email}}</p>
         <p><strong>Направление:</strong> {{if .Track.Name}}{{.Track.Name}}{{else}}Не выбрано{{end}}<br>
