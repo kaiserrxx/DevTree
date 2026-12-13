@@ -72,7 +72,7 @@ try {
         throw 'Не удалось создать тестовую базу devtree_test.'
     }
 
-    & $go.Source test -tags=integration -count=1 -v -run '^(TestRegistrationAndLogin|TestAccountDataIsolation)$' ./...
+    & $go.Source test -tags=integration -count=1 -v ./...
     $testResult = $LASTEXITCODE
 } finally {
     $stopped = $true

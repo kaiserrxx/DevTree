@@ -21,7 +21,7 @@ import (
 const testDatabaseURL = "postgres://devtree_test:devtree_test@127.0.0.1:55432/devtree_test?sslmode=disable"
 
 func TestRegistrationAndLogin(t *testing.T) {
-	address := startAccountTestServer(t)
+	address, _ := startAccountTestServer(t)
 	browser := newAccountTestBrowser(t, address)
 	browser.request("/profile", nil, http.StatusSeeOther, "/register")
 	page := browser.request("/register", nil, http.StatusOK, "")
@@ -58,7 +58,7 @@ func TestRegistrationAndLogin(t *testing.T) {
 }
 
 func TestAccountDataIsolation(t *testing.T) {
-	address := startAccountTestServer(t)
+	address, _ := startAccountTestServer(t)
 	first := newAccountTestBrowser(t, address)
 	second := newAccountTestBrowser(t, address)
 	const firstName, secondName = "Тестовый пользователь А", "Тестовый пользователь Б"
@@ -98,7 +98,7 @@ func TestAccountDataIsolation(t *testing.T) {
 	}
 }
 
-func startAccountTestServer(t *testing.T) string {
+func startAccountTestServer(t *testing.T) (string, *pgxpool.Pool) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
@@ -120,12 +120,27 @@ func startAccountTestServer(t *testing.T) string {
 	profile := template.Must(template.ParseFiles("templates/account_profile.html", "templates/site_nav.html"))
 	mux := http.NewServeMux()
 	accounts.mount(mux)
+	load := func(ctx context.Context) (analyticsCatalog, error) {
+		return loadAnalyticsCatalog(ctx, db)
+	}
+	lessons, err := loadLessons()
+	if err != nil {
+		t.Fatal(err)
+	}
+	study := studyPages{
+		loadCatalog: load,
+		lessons:     lessons,
+		treePage:    template.Must(template.ParseFiles("templates/skill_tree.html", "templates/site_nav.html")),
+	}
+	analytics := template.Must(template.ParseFiles("templates/analytics.html", "templates/site_nav.html"))
+	mux.HandleFunc("GET /{$}", accounts.requireLogin(study.tree))
+	mux.HandleFunc("GET /analytics", accounts.requireLogin(analyticsHandler(analytics, load)))
 	mux.HandleFunc("GET /profile", accounts.requireLogin(accounts.profilePage(profile)))
 	mux.HandleFunc("POST /progress", accounts.requireLogin(progressHandler(db)))
 	mux.HandleFunc("POST /learning-track", accounts.requireLogin(accounts.saveTrack))
 	server := httptest.NewServer(http.NewCrossOriginProtection().Handler(mux))
 	t.Cleanup(server.Close)
-	return server.URL
+	return server.URL, db
 }
 
 type accountTestBrowser struct {
