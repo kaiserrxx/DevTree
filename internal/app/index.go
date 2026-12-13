@@ -6,7 +6,6 @@ import (
 	"net/http"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type indexData struct {
@@ -20,7 +19,7 @@ type indexData struct {
 	Selected      bool
 }
 
-func indexHandler(db *pgxpool.Pool, tmpl *template.Template) http.HandlerFunc {
+func indexHandler(db Database, tmpl *template.Template) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			http.NotFound(w, r)

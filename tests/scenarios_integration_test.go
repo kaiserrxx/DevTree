@@ -9,18 +9,6 @@ import (
 	"testing"
 )
 
-func (b accountTestBrowser) page(path string) string {
-	b.t.Helper()
-	return b.request(path, nil, http.StatusOK, "")
-}
-
-func (b accountTestBrowser) checkProgress(count string) {
-	b.t.Helper()
-	requirePageText(b.t, b.page("/"), "Изучено <strong>"+count+"</strong>")
-	requirePageText(b.t, b.page("/profile"), "Изучено "+count+" (")
-	requirePageText(b.t, b.page("/analytics"), "Изучено сейчас — "+count+"</p>")
-}
-
 func TestProgressAfterLogin(t *testing.T) {
 	address, _ := startAccountTestServer(t)
 	email := newTestEmail()

@@ -1,12 +1,8 @@
 package app
 
-import (
-	"context"
+import "context"
 
-	"github.com/jackc/pgx/v5/pgxpool"
-)
-
-func loadAnalyticsCatalog(ctx context.Context, db *pgxpool.Pool) (AnalyticsCatalog, error) {
+func loadAnalyticsCatalog(ctx context.Context, db Database) (AnalyticsCatalog, error) {
 	var track string
 	if userID, ok := ctx.Value(accountUserKey{}).(int64); ok {
 		if err := db.QueryRow(ctx, "SELECT learning_track FROM public.users WHERE id = $1", userID).Scan(&track); err != nil {

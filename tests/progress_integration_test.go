@@ -5,26 +5,11 @@ package tests
 import (
 	"net/http"
 	"net/url"
+
 	"strings"
 	"testing"
 	"time"
 )
-
-func registerProgressUser(t *testing.T, address, email string) accountTestBrowser {
-	t.Helper()
-	b := newAccountTestBrowser(t, address)
-	b.request("/register", url.Values{
-		"name": {"Проверка прогресса"}, "email": {email}, "password": {"progress!"},
-	}, http.StatusSeeOther, "/learning-track")
-	b.request("/learning-track", url.Values{"track": {"go-backend"}}, http.StatusSeeOther, "/")
-	return b
-}
-
-func (b accountTestBrowser) saveStatus(code, status string) {
-	b.t.Helper()
-	b.request("/progress", url.Values{"skill_code": {code}, "status": {status}},
-		http.StatusSeeOther, "/?skill="+code)
-}
 
 func TestInvalidProgressDoesNotChangeData(t *testing.T) {
 	address, db := startAccountTestServer(t)

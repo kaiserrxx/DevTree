@@ -6,10 +6,20 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
-func NewHandler(db *pgxpool.Pool) http.Handler {
+// Database содержит только операции, нужные обработчикам.
+// На сайте их выполняет pgxpool.Pool, в модульных тестах — хранилище в памяти.
+type Database interface {
+	Begin(context.Context) (pgx.Tx, error)
+	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
+	Query(context.Context, string, ...any) (pgx.Rows, error)
+	QueryRow(context.Context, string, ...any) pgx.Row
+}
+
+func NewHandler(db Database) http.Handler {
 	index := template.Must(template.ParseFiles("templates/index.html", "templates/site_nav.html"))
 	analytics := template.Must(template.ParseFiles("templates/analytics.html", "templates/site_nav.html"))
 

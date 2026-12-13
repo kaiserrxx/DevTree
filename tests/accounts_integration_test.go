@@ -6,10 +6,7 @@ import (
 	"devtree/internal/app"
 
 	"context"
-	"crypto/rand"
-	"io"
 	"net/http"
-	"net/http/cookiejar"
 	"net/http/httptest"
 	"net/url"
 	"strings"
@@ -137,63 +134,4 @@ func startAccountTestServer(t *testing.T) (string, *pgxpool.Pool) {
 	server := httptest.NewServer(app.NewHandler(db))
 	t.Cleanup(server.Close)
 	return server.URL, db
-}
-
-type accountTestBrowser struct {
-	t       *testing.T
-	address string
-	client  *http.Client
-}
-
-func newAccountTestBrowser(t *testing.T, address string) accountTestBrowser {
-	t.Helper()
-	jar, err := cookiejar.New(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	client := &http.Client{
-		Jar:     jar,
-		Timeout: 10 * time.Second,
-		CheckRedirect: func(*http.Request, []*http.Request) error {
-			return http.ErrUseLastResponse
-		},
-	}
-	return accountTestBrowser{t: t, address: address, client: client}
-}
-
-func (b accountTestBrowser) request(path string, form url.Values, wantStatus int, wantLocation string) string {
-	b.t.Helper()
-	var response *http.Response
-	var err error
-	if form == nil {
-		response, err = b.client.Get(b.address + path)
-	} else {
-		response, err = b.client.PostForm(b.address+path, form)
-	}
-	if err != nil {
-		b.t.Fatalf("запрос %s: %v", path, err)
-	}
-	defer response.Body.Close()
-	if location := response.Header.Get("Location"); response.StatusCode != wantStatus || location != wantLocation {
-		b.t.Fatalf("%s %s: получен статус %d, Location %q, ожидается %d, Location %q",
-			response.Request.Method, path, response.StatusCode, location, wantStatus, wantLocation)
-	}
-	body, err := io.ReadAll(response.Body)
-	if err != nil {
-		b.t.Fatalf("чтение ответа %s: %v", path, err)
-	}
-	return string(body)
-}
-
-func requirePageText(t *testing.T, page string, expected ...string) {
-	t.Helper()
-	for _, value := range expected {
-		if !strings.Contains(page, value) {
-			t.Errorf("в ответе нет %q", value)
-		}
-	}
-}
-
-func newTestEmail() string {
-	return "devtree-" + strings.ToLower(rand.Text()) + "@example.test"
 }

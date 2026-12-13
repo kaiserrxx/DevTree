@@ -6,6 +6,8 @@
 
 В папке `tests` выполните `go test -count=1 -v ./...`. Из корня DevTree используйте `go test -C tests -count=1 -v ./...`. Эти проверки работают без PostgreSQL. Нужна версия Go из go.mod и при первом запуске доступ к зависимостям.
 
+Для измерения покрытия без базы выполните из корня `go test -C tests -count=1 -coverpkg=devtree/internal/app ./...`. В файле rules_test.go проверяются правила расчёта. В handlers_test.go запросы передаются в обработчик через httptest.NewRecorder. Данные в memory_test.go существуют только на время теста. Проверка реальных SQL-запросов выполняется отдельно.
+
 ## Полная проверка на Windows
 
 Из корня DevTree выполните

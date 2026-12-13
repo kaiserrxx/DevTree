@@ -15,11 +15,10 @@ import (
 	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type accountHandlers struct {
-	db   *pgxpool.Pool
+	db   Database
 	page *template.Template
 
 	attemptsMu    sync.Mutex

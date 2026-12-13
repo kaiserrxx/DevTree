@@ -4,11 +4,9 @@ import (
 	"log"
 	"net/http"
 	"net/url"
-
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func progressHandler(db *pgxpool.Pool) http.HandlerFunc {
+func progressHandler(db Database) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			w.Header().Set("Allow", http.MethodPost)
@@ -25,7 +23,7 @@ func progressHandler(db *pgxpool.Pool) http.HandlerFunc {
 	}
 }
 
-func saveProgressAndRedirect(w http.ResponseWriter, r *http.Request, db *pgxpool.Pool, skillCode, status string) {
+func saveProgressAndRedirect(w http.ResponseWriter, r *http.Request, db Database, skillCode, status string) {
 	if skillCode == "" {
 		http.Error(w, "Укажите код навыка", http.StatusBadRequest)
 		return
