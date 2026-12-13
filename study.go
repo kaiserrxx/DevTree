@@ -99,16 +99,17 @@ type studyGroup struct {
 }
 
 type studyView struct {
-	Track careerTrack
-	Remaining []analyticsSkill
-	Levels [][]*studyNode
-	ShowAll bool
-	Groups    []studyGroup
-	Skill     *studyNode
-	Lesson    *lesson
-	Completed int
-	Total     int
-	Percent   int
+	Track      careerTrack
+	Remaining  []analyticsSkill
+	Map        skillMapView
+	CompactMap skillMapView
+	ShowAll    bool
+	Groups     []studyGroup
+	Skill      *studyNode
+	Lesson     *lesson
+	Completed  int
+	Total      int
+	Percent    int
 }
 
 var studyStatusLabels = map[string]string{
@@ -203,7 +204,7 @@ func (p studyPages) tree(w http.ResponseWriter, r *http.Request) {
 	showAll := r.URL.Query().Get("all") == "1"
 	var remaining []analyticsSkill
 	if track.Goal != "" {
-		codes, err := buildRoadmap(track.Goal, catalog.Codes, catalog.Dependencies, nil)
+		codes, err := routeSkillCodes(catalog)
 		if err != nil {
 			log.Println("Ошибка построения маршрута:", err)
 			http.Error(w, "Не удалось построить маршрут.", http.StatusInternalServerError)
@@ -225,56 +226,17 @@ func (p studyPages) tree(w http.ResponseWriter, r *http.Request) {
 	data.Track = track
 	data.Remaining = remaining
 	data.ShowAll = showAll
-	data.Levels = skillLevels(data.Groups)
+	goalName := track.Name
+	if showAll || track.Goal == "" {
+		goalName = ""
+	}
+	data.Map = skillMapView{Rows: buildSkillMap(data.Groups, goalName, 4), ShowAll: showAll}
+	data.CompactMap = skillMapView{Rows: buildSkillMap(data.Groups, goalName, 2), ShowAll: showAll}
 	if selected != "" && data.Skill == nil {
 		http.NotFound(w, r)
 		return
 	}
 	renderStudyPage(w, p.treePage, data)
-}
-
-// Размещаем зависимые навыки ниже их предпосылок.
-func skillLevels(groups []studyGroup) [][]*studyNode {
-	var nodes []*studyNode
-	visible := make(map[string]bool)
-	for _, group := range groups {
-		for _, node := range group.Nodes {
-			nodes = append(nodes, node)
-			visible[node.Code] = true
-		}
-	}
-	placed := make(map[string]bool)
-	var levels [][]*studyNode
-	for len(placed) < len(nodes) {
-		var row []*studyNode
-		for _, node := range nodes {
-			if placed[node.Code] {
-				continue
-			}
-			ready := true
-			for _, prerequisite := range node.Prerequisites {
-				if visible[prerequisite.Code] && !placed[prerequisite.Code] {
-					ready = false
-					break
-				}
-			}
-			if ready {
-				row = append(row, node)
-			}
-		}
-		if len(row) == 0 {
-			for _, node := range nodes {
-				if !placed[node.Code] {
-					row = append(row, node)
-				}
-			}
-		}
-		for _, node := range row {
-			placed[node.Code] = true
-		}
-		levels = append(levels, row)
-	}
-	return levels
 }
 
 func (p studyPages) learn(w http.ResponseWriter, r *http.Request) {
